@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1788096820759,
+      "tag": "0000_outgoing_galactus",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1788193777247,
+      "tag": "0001_broad_meteorite",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1788332806603,
+      "tag": "0002_big_shocker",
+      "breakpoints": true
+    }
+  ]
+}

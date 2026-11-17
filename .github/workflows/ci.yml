@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Lint is advisory until the pre-existing debt (~92 findings in untouched
+      # files) is paid down. Fail once the codebase reaches zero problems.
+      - name: Lint (advisory)
+        run: npm run lint
+        continue-on-error: true
+
+      # Dummy values satisfy the fail-fast env validation in src/env.ts during
+      # typecheck and tests; no real service is contacted.
+      - name: Typecheck
+        run: npx tsc --noEmit
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+          SUPABASE_SERVICE_ROLE_KEY: ci-dummy
+          NOVA_AI_SECRET: ci-dummy
+          NOVA_AI_URL: http://localhost:9999
+          INTEGRATION_ENCRYPTION_KEY: 0123456789abcdef0123456789abcdef
+          NEXT_PUBLIC_SUPABASE_URL: https://ci-dummy.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-dummy
+
+      - name: Tests (unit)
+        run: npm test
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+          SUPABASE_SERVICE_ROLE_KEY: ci-dummy
+          NOVA_AI_SECRET: ci-dummy
+          NOVA_AI_URL: http://localhost:9999
+          INTEGRATION_ENCRYPTION_KEY: 0123456789abcdef0123456789abcdef
+          NEXT_PUBLIC_SUPABASE_URL: https://ci-dummy.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-dummy
+
+      # Real Postgres (embedded binary, no service container needed) covering
+      # webhooks end-to-end, idempotency under concurrency, RLS policies, and
+      # the subscription sweep. Windows dev needs no Docker for this.
+      - name: Tests (integration, real Postgres)
+        run: npm run test:integration
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: integration-dummy
+          NOVA_AI_SECRET: integration-dummy
+          NOVA_AI_URL: http://localhost:9999
+          INTEGRATION_ENCRYPTION_KEY: 0123456789abcdef0123456789abcdef
+          NEXT_PUBLIC_SUPABASE_URL: https://integration-dummy.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: integration-dummy
+          # DATABASE_URL is injected by vitest.integration.config.ts
+
+      # The build is the strongest check (compiles every route). Same dummy env;
+      # static generation never contacts Supabase because layout validation
+      # runs at request time, not build time.
+      - name: Build
+        run: npm run build
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+          SUPABASE_SERVICE_ROLE_KEY: ci-dummy
+          NOVA_AI_SECRET: ci-dummy
+          NOVA_AI_URL: http://localhost:9999
+          INTEGRATION_ENCRYPTION_KEY: 0123456789abcdef0123456789abcdef
+          NEXT_PUBLIC_SUPABASE_URL: https://ci-dummy.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-dummy
