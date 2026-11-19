@@ -1,107 +1,72 @@
 import { getAuthenticatedUserAndOrg } from '@/utils/auth'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
+import Image from 'next/image'
 import { Button } from '@/components/ui/button'
 import { ThemeToggle } from '@/components/theme-toggle'
-import { Bot, ShieldCheck, Users, FileText, LayoutDashboard, LogOut } from 'lucide-react'
+import { LogOut } from 'lucide-react'
 import { DesktopNav, MobileNav } from '@/components/nav-links'
-import Image from 'next/image'
-import { DynamicBackground } from '@/components/landing/dynamic-background'
 import { TrialBanner } from '@/components/trial-banner'
 
-export default async function DashboardLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const authData = await getAuthenticatedUserAndOrg()
 
-  if (!authData?.user) {
-    return redirect('/login')
-  }
+  if (!authData?.user) return redirect('/login')
+  if (!authData.organization) return redirect('/onboarding')
 
-  if (!authData.organization) {
-    return redirect('/onboarding')
-  }
-
-  const orgName = authData.organization?.name || 'Aureon Workspace'
+  const orgName = authData.organization.name || 'Aureon Workspace'
   const userEmail = authData.user.email || ''
+  const plan = authData.organization.plan || 'free'
 
   return (
-    <div className="flex h-screen overflow-hidden bg-background text-foreground relative">
-      <DynamicBackground />
-      {/* Sidebar Navigation */}
-      <aside className="hidden md:flex flex-col w-64 border-r border-border/60 bg-card/30 backdrop-blur-md">
-        <div className="h-20 flex items-center px-6 border-b border-border/60 shrink-0">
-          <Link href="/dashboard" className="flex items-center gap-3 group">
-            <Image 
-              src="/logo.png" 
-              alt="Aureon Logo" 
-              width={140} 
-              height={140} 
-              className="group-hover:scale-105 transition-transform object-contain"
-              style={{ height: 'auto' }}
-            />
+    <div className="flex min-h-dvh bg-background text-foreground">
+      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-border bg-card md:flex">
+        <div className="flex h-16 shrink-0 items-center border-b border-border px-5">
+          <Link href="/dashboard" aria-label="Aureon overview" className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <Image src="/logo.png" alt="Aureon" width={118} height={40} priority className="h-9 w-auto object-contain object-left" />
           </Link>
         </div>
-        
-        <div className="flex-1 py-6 px-4">
-          <DesktopNav plan={authData.organization?.plan || 'free'} />
-        </div>
-
-        <div className="p-4 border-t border-border/60">
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-xs text-muted-foreground truncate max-w-[150px] px-2">
-              {userEmail}
-            </span>
-            <ThemeToggle />
-          </div>
+        <nav aria-label="Workspace" className="flex-1 overflow-y-auto px-3 py-5">
+          <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Workspace</p>
+          <DesktopNav plan={plan} />
+        </nav>
+        <div className="border-t border-border p-3">
+          <div className="truncate px-3 pb-2 text-xs text-muted-foreground" title={userEmail}>{userEmail}</div>
           <form action="/auth/signout" method="post">
-            <Button variant="ghost" size="sm" type="submit" className="w-full justify-start text-xs text-muted-foreground hover:text-destructive gap-2">
-              <LogOut className="h-4 w-4" />
-              Sign Out
+            <Button variant="ghost" size="sm" type="submit" className="w-full justify-start gap-2 text-muted-foreground hover:text-destructive">
+              <LogOut className="h-4 w-4" /> Sign out
             </Button>
           </form>
         </div>
       </aside>
 
-      {/* Main Content Area */}
-      <div className="flex flex-col flex-1 min-w-0">
-        <TrialBanner 
-          plan={authData.organization?.plan} 
-          trialEndsAt={authData.organization?.trialEndsAt} 
-        />
-        {/* Mobile Header */}
-        <header className="md:hidden flex h-20 items-center justify-between px-4 border-b border-border/60 bg-background/90 backdrop-blur-md sticky top-0 z-40">
-          <Link href="/dashboard" className="flex items-center gap-2">
-            <Image 
-              src="/logo.png" 
-              alt="Aureon Logo" 
-              width={100} 
-              height={100} 
-              className="object-contain"
-              style={{ height: 'auto' }}
-            />
-          </Link>
-          <div className="flex items-center gap-2">
+      <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
+        <TrialBanner plan={authData.organization.plan} trialEndsAt={authData.organization.trialEndsAt} />
+
+        <header className="sticky top-0 z-40 hidden h-14 shrink-0 items-center justify-between border-b border-border bg-background/95 px-6 backdrop-blur-sm md:flex">
+          <div className="flex min-w-0 items-center gap-2 text-sm">
+            <span className="text-muted-foreground">Workspace</span><span aria-hidden="true" className="text-border">/</span>
+            <span className="truncate font-medium">{orgName}</span>
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="inline-flex items-center gap-2 text-xs text-muted-foreground"><span className="h-2 w-2 rounded-full bg-emerald-600" />Your data is private</span>
             <ThemeToggle />
-            <form action="/auth/signout" method="post">
-              <Button variant="ghost" size="icon" type="submit" className="h-8 w-8 text-muted-foreground hover:text-destructive">
-                <LogOut className="h-4 w-4" />
-              </Button>
-            </form>
           </div>
         </header>
 
-        <main className="flex-1 w-full overflow-y-auto">
-          <div className="mx-auto max-w-screen-xl w-full px-4 sm:px-6 lg:px-8 py-8 pt-10">
+        <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center justify-between border-b border-border bg-background/95 px-4 backdrop-blur-sm md:hidden">
+          <Link href="/dashboard" aria-label="Aureon overview"><Image src="/logo.png" alt="Aureon" width={100} height={34} priority className="h-8 w-auto object-contain object-left" /></Link>
+          <div className="flex items-center gap-2"><ThemeToggle /><form action="/auth/signout" method="post"><Button variant="ghost" size="icon" type="submit" aria-label="Sign out"><LogOut className="h-4 w-4" /></Button></form></div>
+        </header>
+
+        <main className="min-h-0 flex-1 overflow-y-auto pb-20 md:pb-0">
+          <div className="mx-auto w-full max-w-[1360px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
             {children}
           </div>
         </main>
 
-        {/* Mobile Bottom Nav */}
-        <div className="md:hidden sticky bottom-0 z-40">
-          <MobileNav plan={authData.organization?.plan || 'free'} />
+        <div className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-card md:hidden">
+          <MobileNav plan={plan} />
         </div>
       </div>
     </div>

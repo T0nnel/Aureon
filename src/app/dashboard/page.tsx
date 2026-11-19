@@ -9,7 +9,6 @@ import Link from 'next/link'
 import {
   Bot,
   AlertTriangle,
-  Clock,
   DollarSign,
   ArrowRight,
   ShieldCheck,
@@ -42,6 +41,10 @@ function getGreeting() {
   return 'Good evening'
 }
 
+function getCurrentTimeMs() {
+  return new Date().getTime()
+}
+
 function fmt(cents: number) {
   return (cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' })
 }
@@ -53,12 +56,13 @@ export default async function DashboardPage() {
   const orgId = authData?.organizationId
   const userName = authData?.user.user_metadata?.full_name || authData?.user.email?.split('@')[0] || 'Founder'
   const greeting = getGreeting()
+  const currentTimeMs = getCurrentTimeMs()
 
-  let orgInvoices: any[] = []
-  let orgClients: any[] = []
-  let pendingApprovals: any[] = []
-  let recentActivities: any[] = []
-  let activeRecommendations: any[] = []
+  let orgInvoices: (typeof invoices.$inferSelect)[] = []
+  let orgClients: (typeof clients.$inferSelect)[] = []
+  let pendingApprovals: (typeof approvalRequests.$inferSelect)[] = []
+  let recentActivities: (typeof activities.$inferSelect)[] = []
+  let activeRecommendations: (typeof recommendations.$inferSelect)[] = []
   let isQbConnected = false
   let qbLastSynced: Date | null = null
 
@@ -128,8 +132,8 @@ export default async function DashboardPage() {
     .map(i => ({
       invoice: i,
       risk: calculateInvoiceRisk(i, clientReliabilityMap.get(i.clientId) ?? 100),
-      client: orgClients.find((c: any) => c.id === i.clientId),
-      daysOverdue: Math.floor((Date.now() - i.dueDate.getTime()) / (1000 * 60 * 60 * 24)),
+      client: orgClients.find((c) => c.id === i.clientId),
+      daysOverdue: Math.floor((currentTimeMs - i.dueDate.getTime()) / (1000 * 60 * 60 * 24)),
     }))
     .sort((a, b) => {
       const w = { HIGH: 3, MEDIUM: 2, LOW: 1 }
@@ -140,26 +144,16 @@ export default async function DashboardPage() {
   // ─── Empty State ────────────────────────────────────────────
   if (orgInvoices.length === 0) {
     return (
-      <div className="flex flex-col h-[70vh] items-center justify-center">
-        <div className="max-w-md text-center space-y-4">
-          <div className="h-16 w-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto text-primary mb-4">
-            <FileText className="h-8 w-8" />
+      <div className="flex min-h-[60vh] flex-col items-center justify-center">
+        <div className="max-w-md space-y-4 text-center">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl border border-border bg-card text-primary">
+            <FileText className="h-6 w-6" />
           </div>
-          <h2 className="text-2xl font-bold">No invoices yet.</h2>
-          <p className="text-muted-foreground">
-            Add invoices manually or import a CSV to let Nova start monitoring your receivables immediately.
-          </p>
-          <div className="flex items-center justify-center gap-4 pt-4">
-            <Link href="/onboarding">
-              <Button variant="outline" className="gap-2">
-                <UploadCloud className="h-4 w-4" /> Import CSV
-              </Button>
-            </Link>
-            <Link href="/dashboard/invoices">
-              <Button className="gap-2">
-                <FileText className="h-4 w-4" /> Add Invoice
-              </Button>
-            </Link>
+          <h2 className="text-2xl font-semibold tracking-tight">Start with your first client.</h2>
+          <p className="text-sm leading-6 text-muted-foreground">Add a client first, then record an invoice or connect QuickBooks. Your balances will appear here as soon as you bring in data.</p>
+          <div className="flex flex-col items-center justify-center gap-3 pt-2 sm:flex-row">
+            <Link href="/dashboard/clients"><Button className="w-full gap-2 sm:w-auto"><Users className="h-4 w-4" /> Add a client</Button></Link>
+            <Link href="/dashboard/settings"><Button variant="outline" className="w-full gap-2 sm:w-auto"><UploadCloud className="h-4 w-4" /> Connect QuickBooks</Button></Link>
           </div>
         </div>
       </div>
@@ -173,7 +167,7 @@ export default async function DashboardPage() {
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-            {greeting}, {userName} 👋
+            {greeting}, {userName}
           </h1>
           <p className="text-muted-foreground text-sm mt-1">
             Here&apos;s what needs your attention today — <span className="font-medium text-foreground">{authData?.organization?.name || 'your business'}</span>
@@ -189,7 +183,7 @@ export default async function DashboardPage() {
             </div>
           )}
           <Link href="/dashboard/approvals">
-            <Button size="sm" className="gap-2 shadow-sm shadow-primary/20">
+            <Button size="sm" className="gap-2">
               <ShieldCheck className="h-4 w-4" />
               Approval Queue ({pendingApprovals.length})
             </Button>
@@ -201,7 +195,7 @@ export default async function DashboardPage() {
       <section>
         <h2 className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-3 px-0.5">Cash Position</h2>
         <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
-          <Card className="border-border/60 bg-card/50 backdrop-blur-sm">
+          <Card className="border-border bg-card">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Outstanding</CardTitle>
               <DollarSign className="h-4 w-4 text-primary" />
@@ -214,7 +208,7 @@ export default async function DashboardPage() {
             </CardContent>
           </Card>
 
-          <Card className="border-red-500/20 bg-red-500/5 backdrop-blur-sm">
+          <Card className="border-border bg-card">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-xs font-semibold uppercase tracking-wider text-red-500">Overdue</CardTitle>
               <AlertTriangle className="h-4 w-4 text-red-500" />
@@ -227,7 +221,7 @@ export default async function DashboardPage() {
             </CardContent>
           </Card>
 
-          <Card className="border-border/60 bg-card/50 backdrop-blur-sm">
+          <Card className="border-border bg-card">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Expected In</CardTitle>
               <TrendingUp className="h-4 w-4 text-emerald-500" />
@@ -238,7 +232,7 @@ export default async function DashboardPage() {
             </CardContent>
           </Card>
 
-          <Card className="border-border/60 bg-card/50 backdrop-blur-sm">
+          <Card className="border-border bg-card">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Collected</CardTitle>
               <Target className="h-4 w-4 text-primary" />
@@ -305,9 +299,9 @@ export default async function DashboardPage() {
                       <Link href={`/dashboard/invoices`}>
                         <Button size="sm" variant="secondary" className="text-xs h-8">Review</Button>
                       </Link>
-                      <Link href="/dashboard/approvals">
+                      <Link href={pendingApprovals.length > 0 ? '/dashboard/approvals' : '/dashboard/invoices'}>
                         <Button size="sm" className="text-xs h-8 gap-1">
-                          <Zap className="h-3 w-3" /> Follow-up
+                          <Zap className="h-3 w-3" /> {pendingApprovals.length > 0 ? 'Review draft' : 'Draft reminder'}
                         </Button>
                       </Link>
                     </div>
@@ -333,7 +327,7 @@ export default async function DashboardPage() {
                 <div className="mx-auto w-10 h-10 bg-primary/10 flex items-center justify-center rounded-full mb-2">
                   <Bot className="h-5 w-5 text-primary" />
                 </div>
-                <h3 className="font-semibold text-foreground text-base">Unlock Nova's Insights</h3>
+                <h3 className="font-semibold text-foreground text-base">Unlock Nova&apos;s Insights</h3>
                 <p className="text-xs max-w-[200px] mx-auto">Upgrade to Pro to get AI-powered recommendations on your cash flow.</p>
                 <Link href="/pricing" className="block mt-4">
                   <Button size="sm" className="w-full">Upgrade to Pro</Button>
@@ -385,9 +379,8 @@ export default async function DashboardPage() {
 
       {/* ─── 4.5. Automation Upgrade Prompt (Starter/Trial only) ─── */}
       {authData?.organization?.plan && !isProPlan(authData.organization.plan) && (
-        <Card className="border-primary/20 bg-primary/5 shadow-sm overflow-hidden relative">
-          <div className="absolute inset-0 bg-gradient-to-r from-primary/10 to-transparent opacity-50" />
-          <CardContent className="p-6 relative z-10 flex flex-col sm:flex-row items-center justify-between gap-6">
+        <Card className="border-primary/20 bg-primary/[0.025] shadow-none">
+          <CardContent className="p-6 flex flex-col sm:flex-row items-center justify-between gap-6">
             <div className="space-y-1 text-center sm:text-left">
               <h3 className="text-lg font-bold flex items-center justify-center sm:justify-start gap-2 text-foreground">
                 <Zap className="h-5 w-5 text-primary" />
@@ -398,7 +391,7 @@ export default async function DashboardPage() {
               </p>
             </div>
             <Link href="/pricing" className="shrink-0">
-              <Button className="w-full sm:w-auto shadow-md shadow-primary/20 hover:shadow-lg transition-all">
+              <Button className="w-full sm:w-auto">
                 Unlock Pro Automation
               </Button>
             </Link>
@@ -426,9 +419,9 @@ export default async function DashboardPage() {
             ) : (
               <div className="space-y-2">
                 {upcoming.slice(0, 4).map((inv) => {
-                  const c = orgClients.find((cl: any) => cl.id === inv.clientId)
+                  const c = orgClients.find((cl) => cl.id === inv.clientId)
                   const reliability = clientReliabilityMap.get(inv.clientId) ?? 100
-                  const daysUntilDue = Math.ceil((inv.dueDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24))
+                  const daysUntilDue = Math.ceil((inv.dueDate.getTime() - currentTimeMs) / (1000 * 60 * 60 * 24))
                   return (
                     <div key={inv.id} className="flex items-center justify-between py-2 border-b border-border/30 last:border-0">
                       <div>

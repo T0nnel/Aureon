@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -26,13 +26,6 @@ export function AddInvoiceDialog({ clients }: { clients: ClientOption[] }) {
   const [open, setOpen] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [invoiceNum, setInvoiceNum] = useState('')
-
-  useEffect(() => {
-    if (open && !invoiceNum) {
-      setInvoiceNum(`INV-${Math.floor(1000 + Math.random() * 9000)}`)
-    }
-  }, [open, invoiceNum])
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -43,17 +36,17 @@ export function AddInvoiceDialog({ clients }: { clients: ClientOption[] }) {
     try {
       await createInvoiceAction(formData)
       setOpen(false)
-    } catch (err: any) {
-      setError(err.message || 'Failed to create invoice')
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to create invoice')
     } finally {
       setLoading(false)
     }
   }
 
-  // Set default due date to 14 days ago or 7 days in future
+  // Start with a standard 14-day payment term rather than a sample overdue date.
   const defaultDueDate = new Date()
-  defaultDueDate.setDate(defaultDueDate.getDate() - 5) // default slightly overdue for demoing Nova
-  const defaultDueDateStr = defaultDueDate.toISOString().split('T')[0]
+  defaultDueDate.setDate(defaultDueDate.getDate() + 14)
+  const defaultDueDateStr = new Date(defaultDueDate.getTime() - defaultDueDate.getTimezoneOffset() * 60_000).toISOString().split('T')[0]
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -70,7 +63,7 @@ export function AddInvoiceDialog({ clients }: { clients: ClientOption[] }) {
           <DialogHeader>
             <DialogTitle>Create New Invoice</DialogTitle>
             <DialogDescription>
-              Record an invoice to start automated tracking and Nova AI follow-ups.
+                  Record a client invoice to track its due date and payment status.
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">
@@ -104,21 +97,19 @@ export function AddInvoiceDialog({ clients }: { clients: ClientOption[] }) {
                   id="invoiceNumber"
                   name="invoiceNumber"
                   placeholder="e.g. INV-1042"
-                  value={invoiceNum}
-                  onChange={(e) => setInvoiceNum(e.target.value)}
                   required
                 />
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="amount">Amount ($ USD) *</Label>
-                <Input
-                  id="amount"
-                  name="amount"
-                  type="number"
-                  step="0.01"
-                  placeholder="3500.00"
-                  defaultValue="2450.00"
-                  required
+                  <Input
+                    id="amount"
+                    name="amount"
+                    type="number"
+                    min="0.01"
+                    step="0.01"
+                    placeholder="3500.00"
+                    required
                 />
               </div>
             </div>

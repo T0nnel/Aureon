@@ -1,9 +1,8 @@
 'use client'
 
-import { useState } from 'react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Badge } from '@/components/ui/badge'
-import { Mail, Building2, Hash, TrendingUp, DollarSign, FileText, Calendar, AlertTriangle, CheckCircle2 } from 'lucide-react'
+import { Mail, Building2, FileText } from 'lucide-react'
 
 interface ClientDetailModalProps {
   client: {
@@ -39,10 +38,10 @@ export function ClientDetailModal({ client, invoices, healthGrade, open, onClose
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="w-[55vw] max-w-none h-[85vh] p-6 overflow-y-auto bg-card/95 backdrop-blur-xl border-border/60 shadow-2xl flex flex-col">
+      <DialogContent className="h-[85vh] w-[calc(100vw-2rem)] max-w-2xl overflow-y-auto border-border bg-card p-5 shadow-lg sm:p-6">
         <DialogHeader className="pb-5 border-b border-border/40">
           <div className="flex items-center gap-4">
-            <div className="h-14 w-14 rounded-full bg-gradient-to-br from-primary/60 to-primary flex items-center justify-center text-primary-foreground font-bold text-2xl shrink-0 shadow-lg shadow-primary/20">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-lg font-semibold text-primary">
               {client.name.charAt(0).toUpperCase()}
             </div>
             <div className="flex-1 min-w-0">
@@ -110,7 +109,7 @@ export function ClientDetailModal({ client, invoices, healthGrade, open, onClose
                 const isOverdue = new Date(inv.dueDate) < new Date() && inv.status !== 'paid'
                 const status = isOverdue ? 'overdue' : inv.status
                 return (
-                  <div key={inv.id} className="flex items-center justify-between p-3 rounded-lg border border-border/50 bg-muted/20 hover:bg-muted/40 transition-colors">
+                  <div key={inv.id} className="flex items-center justify-between gap-3 rounded-lg border border-border/70 bg-background p-3">
                     <div className="flex items-center gap-3">
                       <div className="h-8 w-8 rounded-md bg-muted flex items-center justify-center">
                         <FileText className="h-4 w-4 text-muted-foreground" />

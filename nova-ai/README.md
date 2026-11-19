@@ -1,90 +1,47 @@
-# Nova AI Engine — Python Microservice
+# Nova service
 
-## Architecture
-```
-Next.js (port 3000)  →  HTTP POST  →  Nova AI Engine (port 8000)
-                                            ↓
-                                    Google Gemini 1.5 Flash
-                                     (primary, free tier)
-                                            ↓ fallback
-                                       OpenAI GPT-4o-mini
-                                            ↓ fallback
-                                   Heuristic Generator (offline-safe)
-```
+Nova is the small Python service used by the Aureon application for follow-up and summary endpoints. The current implementation uses deterministic, rule-based copy and heuristics; it does **not** require a Gemini or OpenAI API key. Aureon also has a TypeScript heuristic fallback if this service is offline.
 
-## 1. Setup
+## Local setup
 
-```bash
-# From the aureon/ project root:
-npm run nova:setup
-# or manually:
-cd nova-ai
-pip install -r requirements.txt
-```
+1. From the Aureon repository root, install the Python dependencies:
 
-## 2. Get a Free Gemini API Key
+   ```bash
+   npm run nova:setup
+   ```
 
-1. Go to [https://aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey)
-2. Sign in with Google → Create API Key
-3. Copy the key (starts with `AIzaSy...`)
+   This installs Flask, Requests, Schedule, and python-dotenv from `requirements.txt`.
 
-## 3. Configure Environment
+2. Configure the service environment and use the **same secret** in both processes:
 
-```bash
-cd nova-ai
-cp .env.example .env
-```
+   ```bash
+   cp nova-ai/.env.example nova-ai/.env
+   ```
 
-Edit `nova-ai/.env`:
-```
-GEMINI_API_KEY=AIzaSy...your_key_here...
-NOVA_API_SECRET=aureon-nova-dev-secret-change-in-production
-PORT=8000
-```
+   Generate a random secret (for example, with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`), place it in `nova-ai/.env` as `NOVA_API_SECRET`, and place the exact same value in Aureon's root `.env.local` as `NOVA_AI_SECRET`. Do not commit either env file.
 
-## 4. Start the Service
+   `NOVA_AI_URL` in the root `.env.local` should be `http://localhost:8000`. `NEXTJS_URL` in `nova-ai/.env` should be `http://localhost:3000`.
 
-```bash
-# From project root:
-npm run nova:start
+3. Start the service in a terminal at the repo root:
 
-# Or manually:
-cd nova-ai && uvicorn main:app --reload --port 8000
-```
+   ```bash
+   npm run nova:start
+   ```
 
-The service will start at: **http://localhost:8000**
+   It listens on `http://localhost:8000`. Health check: `GET http://localhost:8000/health`.
 
-Health check: http://localhost:8000/health
+4. In another terminal, start Aureon with `npm run dev`.
 
-## 5. API Endpoints
+## Current endpoints
 
-### `POST /generate-followup`
-Generates AI payment reminder email.
+- `POST /generate-followup`: prepare an invoice reminder subject/body and rationale.
+- `POST /analyze-invoices`: summarize invoice risk.
+- `POST /daily-report`: produce a short operations summary.
+- `POST /explain-recommendation`: explain a rule-based recommendation.
+- `GET /health`: report service health.
 
-```json
-{
-  "client_name": "Sarah Jenkins",
-  "client_company": "Acme Corp",
-  "invoice_number": "INV-1042",
-  "amount_formatted": "$2,450.00 USD",
-  "due_date": "2024-08-01",
-  "days_overdue": 14,
-  "urgency": "firm"
-}
-```
+Requests from Aureon use the `x-nova-secret` header. Keep the service private and do not expose it publicly without HTTPS and appropriate network protections.
 
-### `POST /analyze-invoices`
-Risk assessment across all invoices.
+## Scheduling
 
-### `POST /daily-report`
-Generates a morning AI operations brief.
-
-### `GET /health`
-Returns service status and active LLM provider.
-
-## 6. Provider Priority
-1. **Google Gemini 1.5 Flash** — free tier, fastest, generous limits
-2. **OpenAI GPT-4o-mini** — optional fallback (add `OPENAI_API_KEY` to `.env`)
-3. **Heuristic Engine** — always-on, zero-cost, intelligent rule-based fallback
-
-The Next.js app seamlessly falls back to the TypeScript heuristic if this service is offline.
+Keep `NOVA_ENABLE_SCHEDULER=false`. The in-process scheduler can stop when the service exits and may race platform cron. Schedule the authenticated Aureon endpoint `/api/cron/scan` in the deployment platform instead.

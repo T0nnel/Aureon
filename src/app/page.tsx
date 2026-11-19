@@ -1,492 +1,138 @@
-import Link from 'next/link'
 import Image from 'next/image'
+import Link from 'next/link'
+import { ArrowRight, Check, CircleDollarSign, FileSpreadsheet, FileText, ShieldCheck, Users, WalletCards } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
 import { ThemeToggle } from '@/components/theme-toggle'
-import {
-  Bot,
-  ShieldCheck,
-  Sparkles,
-  ArrowRight,
-  CheckCircle2,
-  DollarSign,
-  TrendingUp,
-  Clock,
-  Zap,
-  Lock,
-  ChevronRight,
-  FileText,
-  Activity,
-  Layers,
-  Send
-} from 'lucide-react'
 import { InvoiceEmailGenerator } from '@/components/landing/invoice-email-generator'
 import { AgencyOperationsCalculator } from '@/components/landing/roi-calculator'
-import { DynamicBackground } from '@/components/landing/dynamic-background'
+
+const steps = [
+  { number: '01', title: 'Bring in your receivables', description: 'Connect QuickBooks or upload a spreadsheet. Add a single invoice whenever you need to.' },
+  { number: '02', title: 'See what needs attention', description: 'Keep upcoming due dates, overdue balances, and client payment patterns in one place.' },
+  { number: '03', title: 'Follow up on your terms', description: 'Review a suggested reminder, make it yours, and approve it before anything is sent.' },
+]
+
+const benefits = [
+  { icon: WalletCards, title: 'A clear view of cash owed', description: 'See what is outstanding, what is late, and what is likely to arrive—without piecing it together from a spreadsheet.' },
+  { icon: FileText, title: 'A more considered follow-up', description: 'Draft client-ready reminders with the right invoice details and tone. Edit every word before approval.' },
+  { icon: ShieldCheck, title: 'You remain in control', description: 'No email goes out on its own. Approve, revise, or leave a recommendation in the queue.' },
+]
+
+function InvoicePreview() {
+  return <div className="overflow-hidden rounded-xl border border-border bg-card shadow-xl shadow-foreground/[0.06]">
+    <div className="flex items-center justify-between border-b border-border px-5 py-4">
+      <div><p className="text-sm font-semibold">Receivables overview</p><p className="mt-0.5 text-xs text-muted-foreground">Northstar Studio · Example data</p></div>
+      <span className="rounded-md border border-border px-2 py-1 text-[11px] font-medium text-muted-foreground">This month</span>
+    </div>
+    <div className="grid grid-cols-3 divide-x divide-border border-b border-border">
+      <div className="p-4"><p className="text-[11px] text-muted-foreground">Outstanding</p><p className="mt-1 text-lg font-semibold tabular-nums">$18,450</p></div>
+      <div className="p-4"><p className="text-[11px] text-muted-foreground">Overdue</p><p className="mt-1 text-lg font-semibold tabular-nums text-amber-700">$3,200</p></div>
+      <div className="p-4"><p className="text-[11px] text-muted-foreground">Collected</p><p className="mt-1 text-lg font-semibold tabular-nums">$24,800</p></div>
+    </div>
+    <div className="p-4 sm:p-5">
+      <div className="mb-3 flex items-center justify-between"><p className="text-xs font-medium">Needs a follow-up</p><span className="text-[11px] text-muted-foreground">2 invoices</span></div>
+      <div className="divide-y divide-border rounded-lg border border-border">
+        <div className="flex items-center justify-between gap-3 p-3.5">
+          <div className="min-w-0"><p className="truncate text-sm font-medium">INV-1048 <span className="font-normal text-muted-foreground">· Meridian Co.</span></p><p className="mt-1 text-xs text-muted-foreground">Due 8 days ago</p></div>
+          <div className="shrink-0 text-right"><p className="text-sm font-semibold tabular-nums">$2,400</p><span className="mt-1 inline-block rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-800">Overdue</span></div>
+        </div>
+        <div className="flex items-center justify-between gap-3 p-3.5">
+          <div className="min-w-0"><p className="truncate text-sm font-medium">INV-1039 <span className="font-normal text-muted-foreground">· Fieldwork Labs</span></p><p className="mt-1 text-xs text-muted-foreground">Due 12 days ago</p></div>
+          <div className="shrink-0 text-right"><p className="text-sm font-semibold tabular-nums">$800</p><span className="mt-1 inline-block rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-800">Overdue</span></div>
+        </div>
+      </div>
+      <div className="mt-4 flex items-start gap-3 rounded-lg bg-muted/50 p-3.5">
+        <div className="rounded-md bg-background p-1.5 text-primary"><FileSpreadsheet className="h-4 w-4" /></div>
+        <div><p className="text-xs font-semibold">A reminder is ready for your review</p><p className="mt-1 text-xs leading-5 text-muted-foreground">Check the draft, adjust the tone, then decide whether to send it.</p></div>
+        <span className="ml-auto mt-1 h-2 w-2 shrink-0 rounded-full bg-amber-500" aria-label="Awaiting your review" />
+      </div>
+    </div>
+  </div>
+}
 
 export default function LandingPage() {
-  return (
-    <div className="relative flex flex-col min-h-screen overflow-x-hidden text-foreground bg-background selection:bg-primary/20 selection:text-primary">
-      <DynamicBackground />
+  return <div className="min-h-screen bg-background text-foreground selection:bg-primary/15 selection:text-primary">
+    <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-sm">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <Link href="/" aria-label="Aureon home"><Image src="/logo.png" alt="Aureon" width={128} height={42} priority className="h-9 w-auto object-contain object-left" /></Link>
+        <nav aria-label="Main navigation" className="hidden items-center gap-7 text-sm text-muted-foreground md:flex">
+          <Link href="#product" className="transition-colors hover:text-foreground">Product</Link>
+          <Link href="#how-it-works" className="transition-colors hover:text-foreground">How it works</Link>
+          <Link href="#tools" className="transition-colors hover:text-foreground">Free tools</Link>
+          <Link href="/pricing" className="transition-colors hover:text-foreground">Pricing</Link>
+        </nav>
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <Link href="/login?tab=signin" className="hidden sm:inline-flex"><Button variant="ghost" size="sm">Sign in</Button></Link>
+          <Link href="/demo"><Button variant="outline" size="sm" className="hidden sm:inline-flex">Explore demo</Button></Link>
+          <Link href="/login?tab=signup"><Button size="sm">Start free <ArrowRight className="ml-1 h-3.5 w-3.5" /></Button></Link>
+        </div>
+      </div>
+    </header>
 
-      {/* Navigation */}
-      <header className="relative z-50 sticky top-0 w-full bg-transparent">
-        <div className="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <Image 
-              src="/logo.png" 
-              alt="Aureon Logo" 
-              width={140} 
-              height={140} 
-              className="group-hover:scale-105 transition-transform object-contain"
-              style={{ height: 'auto' }}
-            />
-          </Link>
-
-          <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-muted-foreground">
-            <Link href="#features" className="hover:text-foreground transition-colors">
-              Features
-            </Link>
-            <Link href="#tools" className="hover:text-foreground transition-colors">
-              Free Tools
-            </Link>
-            <Link href="#how-it-works" className="hover:text-foreground transition-colors">
-              How It Works
-            </Link>
-            <Link href="#pricing" className="hover:text-foreground transition-colors">
-              Pricing
-            </Link>
-            <Link href="/ai-invoice-follow-up" className="hover:text-foreground transition-colors">
-              Invoice AI
-            </Link>
-          </nav>
-
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
-            <Link href="/demo">
-              <Button variant="ghost" size="sm" className="text-xs sm:text-sm font-medium hidden sm:inline-flex">
-                Try Demo
-              </Button>
-            </Link>
-            <Link href="/login">
-              <Button variant="ghost" size="sm" className="text-xs sm:text-sm font-medium">
-                Sign In
-              </Button>
-            </Link>
-            <Link href="/login">
-              <Button size="sm" className="text-xs sm:text-sm font-medium shadow-sm shadow-primary/20 gap-1.5">
-                <span>Start Free Trial</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Button>
-            </Link>
+    <main>
+      <section className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[0.88fr_1.12fr] lg:gap-16 lg:px-8 lg:py-24">
+        <div>
+          <div className="mb-5 flex items-center gap-2 text-xs font-medium text-muted-foreground"><span className="h-px w-6 bg-primary" />RECEIVABLES FOR SERVICE BUSINESSES</div>
+          <h1 className="max-w-xl text-4xl font-semibold leading-[1.12] tracking-tight sm:text-5xl lg:text-[3.55rem]">Spend less time chasing invoices.</h1>
+          <p className="mt-5 max-w-xl text-base leading-7 text-muted-foreground">Aureon brings your outstanding invoices into one clear view, flags what needs attention, and helps you follow up—without taking the decision out of your hands.</p>
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+            <Link href="/login?tab=signup"><Button size="lg" className="w-full sm:w-auto">Start your 14-day trial <ArrowRight className="ml-2 h-4 w-4" /></Button></Link>
+            <Link href="/demo"><Button size="lg" variant="outline" className="w-full sm:w-auto">View the product demo</Button></Link>
+          </div>
+          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground"><span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-emerald-700" />No card required</span><span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-emerald-700" />You approve every email</span></div>
+          <div className="mt-10 border-t border-border pt-5">
+            <p className="text-xs font-medium text-foreground">Designed for small teams that invoice for their work</p>
+            <p className="mt-1.5 text-xs leading-5 text-muted-foreground">Independent consultants · Creative and digital agencies · Professional services</p>
           </div>
         </div>
-      </header>
+        <div className="relative"><InvoicePreview /></div>
+      </section>
 
-      <main className="relative z-10 flex-1 flex flex-col">
-        {/* HERO SECTION */}
-        <section className="relative pt-20 pb-16 sm:pt-28 sm:pb-24 px-4 sm:px-8 max-w-7xl mx-auto w-full text-center flex flex-col items-center">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-xs font-semibold text-primary mb-8 animate-in fade-in slide-in-from-bottom-3 duration-700">
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>Nova — Your AI Cash Flow Assistant</span>
-            <ChevronRight className="h-3 w-3 opacity-60" />
-          </div>
-
-          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight max-w-5xl leading-[1.1] text-foreground">
-            Stop Chasing
-            <span className="bg-gradient-to-r from-primary via-primary/80 to-blue-400 bg-clip-text text-transparent">
-              {' '}Payments.
-            </span>
-          </h1>
-
-          <p className="mt-6 max-w-2xl text-base sm:text-xl text-muted-foreground leading-relaxed">
-            Aureon keeps your business on top of every dollar you&apos;re owed. Monitor invoices, identify payment risks, understand client payment behavior, and let Nova tell you exactly what needs your attention.
-          </p>
-
-          <div className="mt-10 flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
-            <Link href="/login" className="w-full sm:w-auto">
-              <Button size="lg" className="w-full sm:w-auto h-12 px-8 text-base font-semibold shadow-lg shadow-primary/25 gap-2">
-                Start Free
-              </Button>
-            </Link>
-            <Link href="/demo" className="w-full sm:w-auto">
-              <Button variant="outline" size="lg" className="w-full sm:w-auto h-12 px-8 text-base font-medium gap-2">
-                <Zap className="h-4 w-4" />
-                Explore Demo
-              </Button>
-            </Link>
-          </div>
-
-          <p className="mt-4 text-xs text-muted-foreground flex items-center justify-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-emerald-500" />
-            Human approval required for every action • No credit card required to start
-          </p>
-
-          {/* Interactive AI Cash Flow Dashboard Preview */}
-          <div className="mt-14 w-full max-w-4xl rounded-2xl border border-border/80 bg-card/60 backdrop-blur-xl shadow-2xl p-4 sm:p-6 text-left relative overflow-hidden">
-            <div className="flex items-center justify-between pb-4 border-b border-border/50">
-              <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold">
-                  <Bot className="h-5 w-5" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold text-sm sm:text-base">Nova</span>
-                    <Badge variant="outline" className="text-[10px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20">
-                      Active
-                    </Badge>
-                  </div>
-                  <span className="text-xs text-muted-foreground">AI Cash Flow Assistant • Monitoring Invoices</span>
-                </div>
-              </div>
-              <Badge variant="secondary" className="text-xs font-mono">
-                $4,200 Overdue · $7,500 Expected
-              </Badge>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 my-4">
-              <div className="p-3 rounded-lg bg-muted/40 border border-border/40 text-xs">
-                <span className="text-muted-foreground block">Outstanding</span>
-                <span className="font-semibold text-foreground text-sm">$12,400</span>
-              </div>
-              <div className="p-3 rounded-lg bg-red-500/5 border border-red-500/20 text-xs">
-                <span className="text-muted-foreground block">Overdue</span>
-                <span className="font-semibold text-red-500 text-sm">$4,200</span>
-              </div>
-              <div className="p-3 rounded-lg bg-muted/40 border border-border/40 text-xs">
-                <span className="text-muted-foreground block">Expected In</span>
-                <span className="font-semibold text-emerald-500 text-sm">$7,500</span>
-              </div>
-              <div className="p-3 rounded-lg bg-muted/40 border border-border/40 text-xs">
-                <span className="text-muted-foreground block">Collected</span>
-                <span className="font-semibold text-foreground text-sm">$9,800</span>
-              </div>
-            </div>
-                       <div className="p-4 rounded-xl bg-background/80 border border-border/60 space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-red-500">⚠ High Risk • ABC Agency</span>
-                <Badge variant="outline" className="text-[10px] bg-red-500/10 text-red-500 border-red-500/20">21 days overdue</Badge>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Nova detected Invoice #1042 ($4,200) is significantly overdue. Client reliability score: 38/100.
-              </p>
-              <div className="flex items-center gap-2">
-                <Button size="sm" variant="outline" className="text-xs h-8">Snooze</Button>
-                <Link href="/login">
-                  <Button size="sm" className="text-xs h-8 gap-1">
-                    <Send className="h-3 w-3" />
-                    Approve Follow-up
-                  </Button>
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* TARGET NICHE SOCIAL PROOF */}
-        <section className="py-12 border-y border-border/40 bg-muted/20">
-          <div className="max-w-7xl mx-auto px-4 sm:px-8 text-center">
-            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-              Built specifically for 2–50 person service businesses
-            </p>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-4 sm:gap-8 text-sm font-medium text-foreground/80">
-              <span className="px-4 py-2 rounded-lg bg-card/60 border border-border/50">Digital & Software Agencies</span>
-              <span className="px-4 py-2 rounded-lg bg-card/60 border border-border/50">Marketing & SEO Consultancies</span>
-              <span className="px-4 py-2 rounded-lg bg-card/60 border border-border/50">Recruitment & Staffing Firms</span>
-              <span className="px-4 py-2 rounded-lg bg-card/60 border border-border/50">Remote Service Businesses</span>
-            </div>
-          </div>
-        </section>
-
-        {/* FREE TOOLS SECTION */}
-        <section id="tools" className="py-20 px-4 sm:px-8 max-w-7xl mx-auto w-full space-y-16">
-          <div className="text-center space-y-4 max-w-3xl mx-auto">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-semibold border border-emerald-500/20">
-              <Sparkles className="h-3.5 w-3.5" />
-              Free Interactive Tools
-            </div>
-            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">
-              Test Our AI Operations Engine For Free
-            </h2>
-            <p className="text-muted-foreground text-sm sm:text-base">
-              Try our free invoice reminder generator or calculate how much money repetitive admin is draining from your firm.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-            <InvoiceEmailGenerator />
-            <AgencyOperationsCalculator />
-          </div>
-        </section>
-
-        {/* HOW IT WORKS */}
-        <section id="how-it-works" className="py-20 px-4 sm:px-8 bg-muted/10 border-t border-border/40">
-          <div className="max-w-7xl mx-auto space-y-16">
-            <div className="text-center space-y-4 max-w-3xl mx-auto">
-              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">
-                How Hiring an AI Employee Works
-              </h2>
-              <p className="text-muted-foreground text-sm sm:text-base">
-                No complex automation builders or fragile zaps. Just select your AI employee and set their boundaries.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {[
-                {
-                  step: '01',
-                  title: 'Add Your Invoices',
-                  desc: 'Import existing invoices via CSV or add them manually. Nova begins monitoring outstanding balances immediately.',
-                },
-                {
-                  step: '02',
-                  title: 'Nova Monitors Your Cash',
-                  desc: 'Aureon tracks all upcoming due dates, detects overdue payments, and scores each client\'s payment reliability.',
-                },
-                {
-                  step: '03',
-                  title: 'Understand What\'s at Risk',
-                  desc: 'Get a daily brief on your cash position: what\'s outstanding, what\'s overdue, and which clients need attention.',
-                },
-                {
-                  step: '04',
-                  title: 'Take Action',
-                  desc: 'Review Nova\'s recommendations. Approve, edit, or snooze. You stay in control — Aureon never sends without permission.',
-                },
-              ].map((item, idx) => (
-                <div key={idx} className="p-6 rounded-2xl border border-border/60 bg-card/40 relative space-y-3">
-                  <span className="text-3xl font-extrabold text-primary/40 font-mono">{item.step}</span>
-                  <h3 className="text-lg font-bold text-foreground">{item.title}</h3>
-                  <p className="text-xs text-muted-foreground leading-relaxed">{item.desc}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* PRICING SECTION */}
-        <section id="pricing" className="py-20 px-4 sm:px-8 max-w-7xl mx-auto w-full space-y-16">
-          <div className="text-center space-y-4 max-w-3xl mx-auto">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold border border-primary/20">
-              Simple, Transparent Pricing
-            </div>
-            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">
-              Invest in AI Employees, Not More Payroll
-            </h2>
-            <p className="text-muted-foreground text-sm sm:text-base">
-              Start small, validate immediate cashflow recovery, and scale as your agency grows.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {/* Starter Plan */}
-            <div className="rounded-2xl border border-border/70 bg-card/50 p-8 flex flex-col justify-between space-y-6">
-              <div className="space-y-4">
-                <div className="space-y-1">
-                  <h3 className="text-lg font-bold">Starter</h3>
-                  <p className="text-xs text-muted-foreground">For boutique agencies & small teams.</p>
-                </div>
-                <div className="flex items-baseline gap-1">
-                  <span className="text-4xl font-extrabold">$29</span>
-                  <span className="text-xs text-muted-foreground">/month</span>
-                </div>
-                <ul className="space-y-2.5 text-xs text-muted-foreground">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    1 AI Employee (Nova Finance Assistant)
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    Up to 50 active invoices monitored
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    AI Payment Reminder follow-up generation
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    Human-in-the-loop approval queue
-                  </li>
-                </ul>
-              </div>
-              <Link href="/login">
-                <Button variant="outline" className="w-full">
-                  Start with Starter
-                </Button>
-              </Link>
-            </div>
-
-            {/* Growth Plan (Featured) */}
-            <div className="rounded-2xl border-2 border-primary bg-card p-8 flex flex-col justify-between space-y-6 relative shadow-xl shadow-primary/10">
-              <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-1 pl-8.5 rounded-full bg-primary text-primary-foreground text-[11px] font-bold tracking-wide">
-                MOST POPULAR FOR <span className="pl-8">AGENCIES</span>
-              </div>
-              <div className="space-y-4">
-                <div className="space-y-1">
-                  <h3 className="text-lg font-bold">Growth</h3>
-                  <p className="text-xs text-muted-foreground">For scaling agencies & consultancies.</p>
-                </div>
-                <div className="flex items-baseline gap-1">
-                  <span className="text-4xl font-extrabold">$99</span>
-                  <span className="text-xs text-muted-foreground">/month</span>
-                </div>
-                <ul className="space-y-2.5 text-xs text-muted-foreground">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    Nova Finance Assistant + Weekly Ops Reporter
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    Unlimited invoices & clients
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    Recurring Invoice Automation
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    Multi-stage automated reminder schedules
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    Executive aging analysis & client health scores
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    Priority email support
-                  </li>
-                </ul>
-              </div>
-              <Link href="/login">
-                <Button className="w-full shadow-md shadow-primary/20">
-                  Deploy Growth Plan
-                </Button>
-              </Link>
-            </div>
-
-            {/* Business Plan */}
-            <div className="rounded-2xl border border-border/70 bg-card/50 p-8 flex flex-col justify-between space-y-6">
-              <div className="space-y-4">
-                <div className="space-y-1">
-                  <h3 className="text-lg font-bold">Business</h3>
-                  <p className="text-xs text-muted-foreground">For multi-team service organizations.</p>
-                </div>
-                <div className="flex items-baseline gap-1">
-                  <span className="text-4xl font-extrabold">$249</span>
-                  <span className="text-xs text-muted-foreground">/month</span>
-                </div>
-                <ul className="space-y-2.5 text-xs text-muted-foreground">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    Multiple AI Employees (Finance + Sales + Ops)
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    Team workspace & unlimited users
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    Recurring Invoice Automation
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    Custom AI policy programming
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    Advanced roles & permissions
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    White-labeled client communications
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    Dedicated onboarding engineer
-                  </li>
-                </ul>
-              </div>
-              <Link href="/login">
-                <Button variant="outline" className="w-full">
-                  Deploy Business
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        {/* FINAL CTA */}
-        <section className="py-20 px-4 sm:px-8 border-t border-border/40 bg-gradient-to-b from-card/30 to-background text-center">
-          <div className="max-w-4xl mx-auto space-y-6">
-            <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight">
-              Ready to automate your agency operations?
-            </h2>
-            <p className="text-muted-foreground max-w-xl mx-auto text-sm sm:text-base">
-              Set up your workspace in under 2 minutes and let Nova handle your receivables starting today.
-            </p>
-            <div className="pt-2">
-              <Link href="/login">
-                <Button size="lg" className="h-12 px-8 text-base font-semibold gap-2 shadow-lg shadow-primary/20">
-                  Hire Your First AI Employee Now
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </section>
-      </main>
-
-      {/* FOOTER */}
-      <footer className="border-t border-border/40 py-12 px-4 sm:px-8 bg-card/20 text-xs text-muted-foreground">
-        <div className="max-w-7xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-8">
-          <div className="space-y-3 col-span-2 sm:col-span-1">
-            <div className="flex items-center gap-2 font-bold text-sm text-foreground">
-              <Image src="/logo.png" alt="Aureon Logo" width={80} height={80} className="object-contain" style={{ height: 'auto' }} />
-            </div>
-            <p className="text-muted-foreground leading-relaxed">
-              Your AI Cash Flow Assistant. Know where your money is, understand what needs your attention, and let Nova handle the follow-ups.
-            </p>
-          </div>
-
-          <div className="space-y-2">
-            <span className="font-semibold text-foreground block">Product</span>
-            <ul className="space-y-1.5">
-              <li><Link href="#features" className="hover:underline">Nova Finance Assistant</Link></li>
-              <li><Link href="#how-it-works" className="hover:underline">Approval Engine</Link></li>
-              <li><Link href="#pricing" className="hover:underline">Pricing</Link></li>
-            </ul>
-          </div>
-
-          <div className="space-y-2">
-            <span className="font-semibold text-foreground block">Solutions</span>
-            <ul className="space-y-1.5">
-              <li><Link href="/ai-invoice-follow-up" className="hover:underline">AI Invoice Follow-Ups</Link></li>
-              <li><Link href="/ai-for-agencies" className="hover:underline">AI for Digital Agencies</Link></li>
-              <li><Link href="#tools" className="hover:underline">Free Reminder Generator</Link></li>
-              <li><Link href="#tools" className="hover:underline">Agency Loss Calculator</Link></li>
-            </ul>
-          </div>
-
-          <div className="space-y-2">
-            <span className="font-semibold text-foreground block">Company</span>
-            <ul className="space-y-1.5">
-              <li><Link href="/login" className="hover:underline">Sign In</Link></li>
-              <li><Link href="/demo" className="hover:underline">Interactive Demo</Link></li>
-              <li><Link href="/pricing" className="hover:underline">Pricing</Link></li>
-              <li><Link href="/privacy" className="hover:underline">Privacy Policy</Link></li>
-              <li><Link href="/terms" className="hover:underline">Terms of Service</Link></li>
-              <li><Link href="/security" className="hover:underline">Security</Link></li>
-            </ul>
+      <section id="product" className="border-y border-border bg-muted/25">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+          <div className="max-w-2xl"><p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">One calmer workflow</p><h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Know what’s outstanding. Take the next step.</h2><p className="mt-4 text-sm leading-6 text-muted-foreground">Aureon makes receivables easier to see and follow through on—without another complicated automation builder.</p></div>
+          <div className="mt-9 grid gap-px overflow-hidden rounded-xl border border-border bg-border md:grid-cols-3">
+            {benefits.map(({ icon: Icon, title, description }) => <article key={title} className="bg-card p-6 sm:p-7">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-background text-primary"><Icon className="h-4 w-4" /></div>
+              <h3 className="mt-5 text-base font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{description}</p>
+            </article>)}
           </div>
         </div>
+      </section>
 
-        <div className="max-w-7xl mx-auto mt-8 pt-6 border-t border-border/30 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p>© 2026 Aureon Inc. All rights reserved.</p>
-          <p className="flex items-center gap-1">
-            Built with Next.js, Supabase, and Drizzle ORM.
-          </p>
+      <section id="how-it-works" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+        <div className="max-w-2xl"><p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">How it works</p><h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">From invoice list to considered follow-up.</h2></div>
+        <div className="mt-9 grid gap-7 md:grid-cols-3">
+          {steps.map((step) => <article key={step.number} className="border-t border-border pt-4"><span className="font-mono text-xs text-muted-foreground">{step.number}</span><h3 className="mt-3 text-base font-semibold">{step.title}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{step.description}</p></article>)}
         </div>
-      </footer>
-    </div>
-  )
+      </section>
+
+      <section className="border-y border-border bg-muted/25">
+        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1fr_auto] lg:items-center lg:px-8">
+          <div className="flex items-start gap-4"><div className="rounded-lg border border-border bg-card p-2.5 text-primary"><ShieldCheck className="h-5 w-5" /></div><div><h2 className="font-semibold">Built around human approval</h2><p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">Nova can draft a recommendation. You remain responsible for the message, the timing, and whether it is sent at all.</p></div></div>
+          <Link href="/security"><Button variant="outline">How we handle security <ArrowRight className="ml-2 h-4 w-4" /></Button></Link>
+        </div>
+      </section>
+
+      <section id="tools" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+        <div className="max-w-2xl"><p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">Useful, even before you sign up</p><h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Two free tools for the day-to-day.</h2><p className="mt-3 text-sm leading-6 text-muted-foreground">Try a client-friendly invoice reminder or estimate the hours your team spends on collections admin.</p></div>
+        <div className="mt-8 grid items-start gap-6 lg:grid-cols-2"><InvoiceEmailGenerator /><AgencyOperationsCalculator /></div>
+      </section>
+
+      <section className="border-t border-border bg-card">
+        <div className="mx-auto flex max-w-7xl flex-col gap-5 px-4 py-10 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+          <div><div className="flex items-center gap-2 text-sm font-semibold"><Users className="h-4 w-4 text-primary" />Built for lean service teams</div><p className="mt-1 text-sm text-muted-foreground">Clear receivables, thoughtful follow-up, no black-box sending.</p></div>
+          <Link href="/login?tab=signup"><Button>Set up your workspace <CircleDollarSign className="ml-2 h-4 w-4" /></Button></Link>
+        </div>
+      </section>
+    </main>
+
+    <footer className="border-t border-border bg-background">
+      <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-6 text-xs text-muted-foreground sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+        <p>© {new Date().getFullYear()} Aureon. Receivables, made more manageable.</p>
+        <nav aria-label="Legal" className="flex flex-wrap gap-5"><Link href="/privacy" className="hover:text-foreground">Privacy</Link><Link href="/terms" className="hover:text-foreground">Terms</Link><Link href="/security" className="hover:text-foreground">Security</Link><Link href="/ai-invoice-follow-up" className="hover:text-foreground">Invoice reminder tool</Link></nav>
+      </div>
+    </footer>
+  </div>
 }

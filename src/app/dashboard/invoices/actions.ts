@@ -12,19 +12,33 @@ import { assertCanAddInvoices } from '@/lib/plans.server'
 export async function createInvoiceAction(formData: FormData) {
   const { organizationId: orgId } = await requireRole(['owner', 'admin', 'finance_manager', 'member'])
 
-  const clientId = formData.get('clientId') as string
-  const invoiceNumber = formData.get('invoiceNumber') as string
-  const amountDollars = parseFloat(formData.get('amount') as string || '0')
-  const currency = (formData.get('currency') as string) || 'USD'
-  const dueDateStr = formData.get('dueDate') as string
-  const status = (formData.get('status') as string) || 'sent'
+  const clientId = String(formData.get('clientId') || '').trim()
+  const invoiceNumber = String(formData.get('invoiceNumber') || '').trim()
+  const amountDollars = Number(formData.get('amount'))
+  const currency = String(formData.get('currency') || 'USD').toUpperCase()
+  const dueDateStr = String(formData.get('dueDate') || '').trim()
+  const status = String(formData.get('status') || 'sent')
 
-  if (!clientId || !invoiceNumber || isNaN(amountDollars) || !dueDateStr) {
-    throw new Error('Please fill in all required fields')
+  if (!clientId || !invoiceNumber || !dueDateStr || !Number.isFinite(amountDollars) || amountDollars <= 0 || !Number.isSafeInteger(Math.round(amountDollars * 100)) || Math.round(amountDollars * 100) < 1) {
+    throw new Error('Enter a client, invoice number, amount greater than $0, and due date.')
   }
+  if (invoiceNumber.length > 80) throw new Error('Invoice number must be 80 characters or fewer.')
+  if (currency !== 'USD') throw new Error('Aureon currently records manual invoices in USD.')
+  if (!['draft', 'sent', 'paid'].includes(status)) throw new Error('Choose a valid invoice status.')
+
+  const [client] = await db.select({ id: clients.id }).from(clients).where(
+    and(eq(clients.id, clientId), eq(clients.organizationId, orgId)),
+  ).limit(1)
+  if (!client) throw new Error('Choose a client in your workspace.')
+
+  const duplicate = await db.select({ id: invoices.id }).from(invoices).where(
+    and(eq(invoices.organizationId, orgId), eq(invoices.invoiceNumber, invoiceNumber)),
+  ).limit(1)
+  if (duplicate.length > 0) throw new Error('That invoice number already exists in this workspace.')
 
   const amountCents = Math.round(amountDollars * 100)
   const dueDate = new Date(dueDateStr)
+  if (Number.isNaN(dueDate.getTime())) throw new Error('Enter a valid due date.')
   const issueDate = new Date()
 
   let computedStatus = status
@@ -62,6 +76,9 @@ export async function createInvoiceAction(formData: FormData) {
 
 export async function updateInvoiceStatusAction(invoiceId: string, status: string) {
   const { organizationId: orgId } = await requireRole(['owner', 'admin', 'finance_manager'])
+  if (!['draft', 'sent', 'overdue', 'paid'].includes(status)) {
+    throw new Error('Choose a valid invoice status.')
+  }
 
   const [existing] = await db
     .select()
@@ -108,12 +125,20 @@ export async function deleteInvoiceAction(invoiceId: string) {
 export async function addPaymentPromiseAction(invoiceId: string, clientId: string, amount: number, expectedDateStr: string) {
   const { organizationId: orgId } = await requireRole(['owner', 'admin', 'finance_manager', 'member'])
 
+  if (!Number.isInteger(amount) || amount < 1) throw new Error('Enter a valid promised payment amount.')
+  const expectedPaymentDate = new Date(expectedDateStr)
+  if (!expectedDateStr || Number.isNaN(expectedPaymentDate.getTime())) throw new Error('Enter a valid expected payment date.')
+  const [invoice] = await db.select({ clientId: invoices.clientId }).from(invoices).where(
+    and(eq(invoices.id, invoiceId), eq(invoices.organizationId, orgId)),
+  ).limit(1)
+  if (!invoice || invoice.clientId !== clientId) throw new Error('Choose an invoice and client in your workspace.')
+
   await db.insert(paymentPromises).values({
     organizationId: orgId,
     invoiceId,
     clientId,
     amount,
-    expectedPaymentDate: new Date(expectedDateStr),
+    expectedPaymentDate,
     status: 'waiting'
   })
 

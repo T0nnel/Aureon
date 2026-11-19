@@ -1,37 +1,23 @@
 'use server'
 
-export async function triggerInitialScanAction(): Promise<{ success: boolean }> {
-  const novaUrl = process.env.NOVA_AI_URL ?? 'http://localhost:8000'
-  const novaSecret = process.env.NOVA_AI_SECRET
-  if (!novaSecret) {
-    console.error('[onboarding] NOVA_AI_SECRET not configured — skipping initial scan')
-    return { success: false }
-  }
-  try {
-    // Fire-and-forget: we call our own API internally. The secret stays server-side.
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
-    await fetch(`${appUrl}/api/cron/scan`, {
-      method: 'POST',
-      headers: { 'x-nova-secret': novaSecret },
-    })
-  } catch (err) {
-    console.error('[onboarding] Initial scan trigger failed:', err)
-  }
-  return { success: true }
-}
-
 import { createClient } from '@/utils/supabase/server'
 import { db } from '@/db'
 import { users, organizations, organizationMembers, aiAgents, invoices, clients } from '@/db/schema'
-import { eq } from 'drizzle-orm'
+import { and, eq, inArray } from 'drizzle-orm'
 import { assertCanAddInvoices } from '@/lib/plans.server'
 import { trackEvent } from '@/lib/analytics'
+import { validateInvoiceImport, type CsvInvoiceRow } from '@/lib/invoice-import'
 
-export async function createOrganizationAction(name: string, industry: string, currency: string) {
+export async function createOrganizationAction(name: string, industry: string) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  
+
   if (!user) throw new Error('Not authenticated')
+  const cleanName = name.trim()
+  if (!cleanName) throw new Error('Organization name is required.')
+  if (!['agency', 'freelance', 'saas', 'other'].includes(industry)) {
+    throw new Error('Choose a valid business type.')
+  }
 
   const existing = await db.select().from(users).where(eq(users.id, user.id)).limit(1)
   if (existing.length === 0) {
@@ -44,12 +30,10 @@ export async function createOrganizationAction(name: string, industry: string, c
   }
 
   const slug = `${user.id.substring(0, 8)}-${Date.now().toString(36)}`
-  
   const now = new Date()
   const trialEnds = new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000)
-
   const [newOrg] = await db.insert(organizations).values({
-    name,
+    name: cleanName,
     slug,
     industry,
     onboarded: true,
@@ -57,14 +41,13 @@ export async function createOrganizationAction(name: string, industry: string, c
     trialStartedAt: now,
     trialEndsAt: trialEnds,
   }).returning()
-  
+
   await db.insert(organizationMembers).values({
     organizationId: newOrg.id,
     userId: user.id,
-    role: 'owner'
+    role: 'owner',
   })
-  
-  // Seed default Nova AI Finance Assistant agent
+
   await db.insert(aiAgents).values({
     organizationId: newOrg.id,
     name: 'Nova',
@@ -84,89 +67,94 @@ export async function createOrganizationAction(name: string, industry: string, c
   return { success: true, orgId: newOrg.id }
 }
 
-export async function importInvoicesAction(orgId: string, importedData: any[]) {
-  // Validate basic auth again just to be safe
+export async function importInvoicesAction(orgId: string, importedData: CsvInvoiceRow[]) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) throw new Error('Not authenticated')
-  
-  // Quick validation of membership
-  const memberships = await db.select().from(organizationMembers)
-    .where(eq(organizationMembers.userId, user.id))
-  
-  if (!memberships.some(m => m.organizationId === orgId)) {
-    throw new Error('Unauthorized')
+  if (!orgId) throw new Error('Choose a workspace before importing invoices.')
+  if (!Array.isArray(importedData) || importedData.length > 5000) {
+    throw new Error('This import is too large. Upload a CSV with no more than 5,000 invoices.')
   }
-
-  const unpaidRows = importedData.filter((row) => {
-    const statusStr = (row['Status'] || 'sent').toString().toLowerCase()
-    return statusStr !== 'paid'
+  const malformedRow = importedData.some((row) => {
+    if (!row || typeof row !== 'object' || Array.isArray(row)) return true
+    const entries = Object.entries(row)
+    return entries.length > 64 || entries.some(([key, value]) =>
+      key.length > 100 || (value != null && !['string', 'number', 'boolean'].includes(typeof value)) || String(value ?? '').length > 2000,
+    )
   })
-  await assertCanAddInvoices(orgId, unpaidRows.length)
+  if (malformedRow) throw new Error('One or more CSV rows has an unsupported value or is too large.')
 
-  // Iterate over data and insert clients + invoices
-  let importedCount = 0
-  for (const row of importedData) {
-    // Basic structure expected:
-    // Invoice Number, Client Name, Client Email, Amount, Due Date, Status
-    
-    // 1. Find or create client
-    let clientRow = await db.query.clients.findFirst({
-      where: (clients, { eq, and }) => and(
-        eq(clients.organizationId, orgId),
-        eq(clients.name, row['Client Name'])
-      )
-    })
-
-    if (!clientRow) {
-      const [newClient] = await db.insert(clients).values({
-        organizationId: orgId,
-        name: row['Client Name'],
-        email: row['Client Email'] || null,
-      }).returning()
-      clientRow = newClient
-    }
-
-    // 2. Insert Invoice
-    // Convert amount to cents. Assume CSV amount is e.g. "1500" or "1500.50"
-    const parsedAmount = parseFloat(String(row['Amount']).replace(/[^0-9.]/g, ''))
-    if (isNaN(parsedAmount)) continue
-
-    const amountInCents = Math.round(parsedAmount * 100)
-    
-    const dueDateStr = row['Due Date']
-    let dueDate = new Date(dueDateStr)
-    if (isNaN(dueDate.getTime())) {
-      dueDate = new Date() // fallback
-    }
-
-    const issueDateStr = row['Issue Date']
-    let issueDate = new Date(issueDateStr)
-    if (isNaN(issueDate.getTime())) {
-      issueDate = new Date() // fallback
-    }
-
-    const statusStr = (row['Status'] || 'sent').toString().toLowerCase()
-    const validStatus = ['draft', 'sent', 'paid', 'overdue'].includes(statusStr) ? statusStr : 'sent'
-
-    await db.insert(invoices).values({
-      organizationId: orgId,
-      clientId: clientRow.id,
-      invoiceNumber: row['Invoice Number'] || `INV-${Math.floor(1000 + Math.random() * 9000)}`,
-      amount: amountInCents,
-      currency: row['Currency'] || 'USD',
-      issueDate,
-      dueDate,
-      status: validStatus,
-      paidAt: validStatus === 'paid' ? dueDate : null,
-    })
-    
-    importedCount++
+  const memberships = await db.select({ role: organizationMembers.role })
+    .from(organizationMembers)
+    .where(and(
+      eq(organizationMembers.userId, user.id),
+      eq(organizationMembers.organizationId, orgId),
+    ))
+  if (!memberships.some(({ role }) => ['owner', 'admin', 'finance_manager', 'member'].includes(role))) {
+    throw new Error('You do not have permission to import invoices into this workspace.')
   }
 
-  trackEvent('CSV_IMPORTED', { organizationId: orgId, userId: user.id, invoiceCount: importedCount })
+  const { rows, issues } = validateInvoiceImport(importedData)
+  if (issues.length > 0) {
+    const details = issues.slice(0, 8).map(({ rowNumber, message }) =>
+      rowNumber ? `Row ${rowNumber}: ${message}` : message,
+    )
+    const additional = issues.length > details.length ? ` And ${issues.length - details.length} more row${issues.length - details.length === 1 ? '' : 's'}.` : ''
+    throw new Error(`${details.join(' ')}${additional}`)
+  }
+
+  await assertCanAddInvoices(orgId, rows.filter(({ status }) => status !== 'paid').length)
+
+  await db.transaction(async (tx) => {
+    const invoiceNumbers = rows.map(({ invoiceNumber }) => invoiceNumber)
+    const existingInvoices = invoiceNumbers.length === 0 ? [] : await tx
+      .select({ invoiceNumber: invoices.invoiceNumber })
+      .from(invoices)
+      .where(and(
+        eq(invoices.organizationId, orgId),
+        inArray(invoices.invoiceNumber, invoiceNumbers),
+      ))
+    if (existingInvoices.length > 0) {
+      const duplicates = existingInvoices.map(({ invoiceNumber }) => invoiceNumber).join(', ')
+      throw new Error(`These invoice numbers already exist in this workspace: ${duplicates}. Remove them from the CSV and try again.`)
+    }
+
+    const existingClients = await tx.select({ id: clients.id, name: clients.name })
+      .from(clients)
+      .where(eq(clients.organizationId, orgId))
+    const clientIdsByName = new Map(existingClients.map(({ id, name }) => [name.trim().toLocaleLowerCase(), id]))
+
+    for (const row of rows) {
+      const clientKey = row.clientName.trim().toLocaleLowerCase()
+      let clientId = clientIdsByName.get(clientKey)
+      if (!clientId) {
+        const [createdClient] = await tx.insert(clients).values({
+          organizationId: orgId,
+          name: row.clientName,
+          email: row.clientEmail,
+          status: 'active',
+        }).returning({ id: clients.id })
+        clientId = createdClient.id
+        clientIdsByName.set(clientKey, clientId)
+      }
+
+      await tx.insert(invoices).values({
+        organizationId: orgId,
+        clientId,
+        invoiceNumber: row.invoiceNumber,
+        amount: row.amount,
+        currency: row.currency,
+        issueDate: row.issueDate,
+        dueDate: row.dueDate,
+        status: row.status,
+        paidAt: row.status === 'paid' ? row.dueDate : null,
+      })
+    }
+  })
+
+  trackEvent('CSV_IMPORTED', { organizationId: orgId, userId: user.id, invoiceCount: rows.length })
   trackEvent('ONBOARDING_COMPLETED', { organizationId: orgId, userId: user.id })
   trackEvent('AHA_MOMENT_REACHED', { organizationId: orgId, userId: user.id, trigger: 'csv_import' })
 
-  return { success: true, count: importedCount }
+  return { success: true, count: rows.length }
 }

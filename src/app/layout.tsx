@@ -17,17 +17,17 @@ const plusJakarta = Plus_Jakarta_Sans({
 
 export const metadata: Metadata = {
   title: {
-    default: 'Aureon — Your AI Cash Flow Assistant',
+    default: 'Aureon — Receivables, made more manageable',
     template: '%s | Aureon'
   },
-  description: 'Know where your money is. Aureon monitors invoices, identifies payment risks, tracks outstanding cash, and tells you exactly what needs your attention.',
+  description: 'Track outstanding invoices, spot overdue balances, and prepare thoughtful payment follow-ups. Every message stays under your control.',
   keywords: [
-    'AI cash flow assistant',
+    'invoice tracking for service businesses',
     'invoice monitoring software',
     'overdue invoice detection',
     'payment risk management',
-    'accounts receivable AI',
-    'AI finance assistant',
+    'accounts receivable software',
+    'receivables management',
     'automated payment reminder',
     'small business cash flow'
   ],
@@ -38,13 +38,13 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'en_US',
     url: 'https://aureon.ai',
-    title: 'Aureon — Your AI Cash Flow Assistant',
+    title: 'Aureon — Receivables, made more manageable',
     description: 'Know where your money is. Track outstanding invoices, identify payment risks, and take the right action before overdue payments become a bigger problem.',
     siteName: 'Aureon',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Aureon — Your AI Cash Flow Assistant',
+    title: 'Aureon — Receivables, made more manageable',
     description: 'Know where your money is. AI-powered invoice monitoring and payment risk detection for service businesses.',
     creator: '@aureon_ai',
   },
