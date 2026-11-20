@@ -4,7 +4,6 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { Plus, Trash2, ArrowRight, ArrowLeft, CheckCircle2, AlertCircle } from 'lucide-react'
-import { hasFeature } from '@/lib/plans'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import type { LineItem } from '@/lib/recurring-invoices'
 
@@ -25,9 +24,8 @@ interface RecurringInvoiceSetupProps {
   orgName: string
 }
 
-export function RecurringInvoiceSetup({ clients, hasQuickBooks, orgId, plan, orgName }: RecurringInvoiceSetupProps) {
+export function RecurringInvoiceSetup({ clients, hasQuickBooks, orgId, orgName }: RecurringInvoiceSetupProps) {
   const router = useRouter()
-  const isPro = hasFeature(plan, 'recurring_invoices')
 
   const [step, setStep] = useState(1)
   const [loading, setLoading] = useState(false)
@@ -387,21 +385,10 @@ export function RecurringInvoiceSetup({ clients, hasQuickBooks, orgId, plan, org
             />
 
             <div className="p-4 bg-muted/50 rounded-lg border border-border mt-6">
-              <label className="flex items-center gap-3 cursor-pointer">
-                <input 
-                  type="checkbox" 
-                  className="w-5 h-5 rounded border-border text-primary focus:ring-primary"
-                  checked={formData.autoSend}
-                  onChange={e => setFormData(prev => ({ ...prev, autoSend: e.target.checked }))}
-                  disabled={!isPro}
-                />
-                <div>
-                  <span className="font-medium block">Automatically send recurring invoices</span>
-                  <span className="text-sm text-muted-foreground block">
-                    {!isPro ? 'This automation requires a Pro plan.' : 'When enabled, Aureon will generate, sync, and send without requiring approval.'}
-                  </span>
-                </div>
-              </label>
+              <span className="font-medium block">Customer sending is disabled</span>
+              <span className="text-sm text-muted-foreground block">
+                Generated invoices require a person to review and approve each customer message.
+              </span>
             </div>
           </div>
           

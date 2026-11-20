@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { Repeat, PlayCircle, PauseCircle, Plus, Clock, Settings } from 'lucide-react'
+import { Repeat, PauseCircle, Plus, Clock, Settings } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 
 const recurringItems = [
@@ -52,7 +52,7 @@ export default function DemoRecurringInvoicesPage() {
             Recurring Invoices
           </h1>
           <p className="text-muted-foreground mt-1 text-sm max-w-xl">
-            Set it once. Aureon handles the rest. Automatically generate invoices, sync to QuickBooks, and send on schedule.
+            Aureon can prepare invoices on a schedule. Review and approve each customer message before sending.
           </p>
         </div>
         <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary text-sm font-medium rounded-lg border border-primary/20 pointer-events-none opacity-80">
@@ -88,11 +88,7 @@ export default function DemoRecurringInvoicesPage() {
                       </div>
 
                       <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border border-border">
-                        {r.autoSend ? (
-                          <><PlayCircle className="h-3.5 w-3.5 text-emerald-500" /> Auto-Send On</>
-                        ) : (
-                          <><PauseCircle className="h-3.5 w-3.5 text-amber-500" /> Review First</>
-                        )}
+                        <><PauseCircle className="h-3.5 w-3.5 text-amber-500" /> Review First</>
                       </div>
 
                       <div className="text-muted-foreground">

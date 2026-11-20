@@ -3,9 +3,10 @@
 import { revalidatePath } from 'next/cache'
 import { requireRole } from '@/utils/permissions'
 import { db } from '@/db'
-import { approvalRequests, activities } from '@/db/schema'
+import { approvalRequests, activities, invoices, clients } from '@/db/schema'
 import { eq, and } from 'drizzle-orm'
 import { parseFollowUpPayload } from '@/lib/follow-up'
+import { isInvoiceSendable } from '@/lib/approval-safety'
 
 export async function approveRequestAction(requestId: string, editedBody?: string) {
   const { organizationId: orgId } = await requireRole(['owner', 'admin', 'finance_manager'])
@@ -24,29 +25,52 @@ export async function approveRequestAction(requestId: string, editedBody?: strin
     body: editedBody?.trim() ? editedBody : parsed.body,
   }
 
-  await db.update(approvalRequests)
+  const claimed = await db.update(approvalRequests)
     .set({
       status: 'approved',
       payload: JSON.stringify(payload),
       snoozedUntil: null,
     })
-    .where(eq(approvalRequests.id, requestId))
+    .where(and(
+      eq(approvalRequests.id, requestId),
+      eq(approvalRequests.organizationId, orgId),
+      eq(approvalRequests.status, 'pending'),
+    ))
+    .returning({ id: approvalRequests.id })
+  if (claimed.length === 0) return { success: false, error: 'This request is no longer pending.' }
 
   const finalSubject = payload.subject || `Invoice #${payload.invoiceNumber}`
   const finalBody = payload.body || 'Please pay your invoice.'
 
   try {
+    const clientEmail = payload.clientEmail
+    if (!clientEmail) throw new Error('Client email address is missing.')
+
+    const [invoice] = await db.select().from(invoices).where(and(
+      eq(invoices.id, payload.invoiceId),
+      eq(invoices.organizationId, orgId),
+    )).limit(1)
+    if (!invoice) throw new Error('Invoice no longer exists in this workspace.')
+    if (!isInvoiceSendable(req.actionType, invoice.status, invoice.amount)) {
+      throw new Error('Invoice state or amount is not eligible for sending; review it again.')
+    }
+    const [client] = await db.select().from(clients).where(and(
+      eq(clients.id, invoice.clientId),
+      eq(clients.organizationId, orgId),
+    )).limit(1)
+    if (!client?.email || client.email.trim().toLowerCase() !== clientEmail.trim().toLowerCase()) {
+      throw new Error('The client recipient changed or is unavailable; create a fresh review.')
+    }
+    if (payload.amountFormatted !== `$${(Number(invoice.amount) / 100).toFixed(2)}`) {
+      throw new Error('Invoice amount changed since this draft; create a fresh review.')
+    }
+
     const { Resend } = await import('resend')
     const resend = new Resend(process.env.RESEND_API_KEY)
 
     if (process.env.NEXT_PUBLIC_DEMO_MODE === 'true') {
       console.log('DEMO MODE: Simulated sending email to', payload.clientEmail)
     } else {
-      const clientEmail = payload.clientEmail
-      if (!clientEmail) {
-        throw new Error('Client email address is missing.')
-      }
-
       const { error: resendError } = await resend.emails.send({
         from: process.env.RESEND_FROM_EMAIL || 'Nova from Aureon <nova@aureon.ai>',
         to: clientEmail,
@@ -61,7 +85,11 @@ export async function approveRequestAction(requestId: string, editedBody?: strin
 
     await db.update(approvalRequests)
       .set({ status: 'sent' })
-      .where(eq(approvalRequests.id, requestId))
+      .where(and(
+        eq(approvalRequests.id, requestId),
+        eq(approvalRequests.organizationId, orgId),
+        eq(approvalRequests.status, 'approved'),
+      ))
 
     await db.insert(activities).values({
       organizationId: orgId,
@@ -71,18 +99,24 @@ export async function approveRequestAction(requestId: string, editedBody?: strin
     })
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : 'Unknown network error'
-    console.error('Failed to send email via Resend:', error)
+    console.error('Failed to send approved email; request requires reconciliation.')
 
     await db.update(approvalRequests)
       .set({ status: 'failed' })
-      .where(eq(approvalRequests.id, requestId))
+      .where(and(
+        eq(approvalRequests.id, requestId),
+        eq(approvalRequests.organizationId, orgId),
+        eq(approvalRequests.status, 'approved'),
+      ))
 
     await db.insert(activities).values({
       organizationId: orgId,
       type: 'email_failed',
-      description: `Failed to send email for Invoice #${payload.invoiceNumber}. Reason: ${message}`,
-      metadata: JSON.stringify(payload),
+      description: `Email dispatch failed or is uncertain for Invoice #${payload.invoiceNumber}; manual reconciliation required.`,
+      metadata: JSON.stringify({ requestId, invoiceId: payload.invoiceId, error: message }),
     })
+    revalidatePath('/dashboard/approvals')
+    return { success: false, error: 'Email dispatch failed or could not be confirmed. Do not retry until reconciled.' }
   }
 
   revalidatePath('/dashboard/approvals')
@@ -93,9 +127,15 @@ export async function approveRequestAction(requestId: string, editedBody?: strin
 export async function rejectRequestAction(requestId: string) {
   const { organizationId: orgId } = await requireRole(['owner', 'admin', 'finance_manager'])
 
-  await db.update(approvalRequests)
+  const updated = await db.update(approvalRequests)
     .set({ status: 'rejected', snoozedUntil: null })
-    .where(and(eq(approvalRequests.id, requestId), eq(approvalRequests.organizationId, orgId)))
+    .where(and(
+      eq(approvalRequests.id, requestId),
+      eq(approvalRequests.organizationId, orgId),
+      eq(approvalRequests.status, 'pending'),
+    ))
+    .returning({ id: approvalRequests.id })
+  if (updated.length === 0) return { success: false, error: 'This request is no longer pending.' }
 
   await db.insert(activities).values({
     organizationId: orgId,
@@ -113,12 +153,18 @@ export async function snoozeRequestAction(requestId: string) {
 
   const snoozedUntil = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000)
 
-  await db.update(approvalRequests)
+  const updated = await db.update(approvalRequests)
     .set({
       status: 'pending',
       snoozedUntil,
     })
-    .where(and(eq(approvalRequests.id, requestId), eq(approvalRequests.organizationId, orgId)))
+    .where(and(
+      eq(approvalRequests.id, requestId),
+      eq(approvalRequests.organizationId, orgId),
+      eq(approvalRequests.status, 'pending'),
+    ))
+    .returning({ id: approvalRequests.id })
+  if (updated.length === 0) return { success: false, error: 'This request is no longer pending.' }
 
   await db.insert(activities).values({
     organizationId: orgId,

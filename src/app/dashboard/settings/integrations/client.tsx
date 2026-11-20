@@ -44,8 +44,6 @@ export default function IntegrationsClient({ orgId, quickbooks, isEnterprise, is
     try {
       const res = await fetch('/api/integrations/quickbooks/disconnect', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ orgId })
       });
       if (!res.ok) throw new Error('Failed to disconnect');
       window.location.reload();

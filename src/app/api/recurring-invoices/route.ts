@@ -3,7 +3,8 @@ import { db } from '@/db'
 import { recurringInvoices } from '@/db/schema'
 import { getAuthenticatedUserAndOrg } from '@/utils/auth'
 import { z } from 'zod'
-import { hasFeature } from '@/lib/plans'
+import { clients } from '@/db/schema'
+import { and, eq } from 'drizzle-orm'
 
 const recurringInvoiceSchema = z.object({
   clientId: z.string().uuid(),
@@ -30,6 +31,9 @@ export async function POST(request: Request) {
     const authData = await getAuthenticatedUserAndOrg()
     const org = authData?.organization
     if (!org) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    if (!['owner', 'admin', 'finance_manager'].includes(authData.role || '')) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+    }
 
     const rawBody = await request.json()
     const validationResult = recurringInvoiceSchema.safeParse(rawBody)
@@ -43,13 +47,17 @@ export async function POST(request: Request) {
     
     const body = validationResult.data
 
-    // Enforce Pro feature gating if auto_send is requested
-    if (body.autoSend && !hasFeature(org, 'recurring_invoices')) {
+    if (body.autoSend) {
       return NextResponse.json(
-        { error: 'Automatic sending requires a Pro or Enterprise plan.' },
-        { status: 403 }
+        { error: 'Automatic customer sending is disabled. Invoices require human review.' },
+        { status: 400 }
       )
     }
+
+    const [client] = await db.select({ id: clients.id }).from(clients).where(
+      and(eq(clients.id, body.clientId), eq(clients.organizationId, org.id))
+    ).limit(1)
+    if (!client) return NextResponse.json({ error: 'Client not found' }, { status: 404 })
 
     const nextInvoiceDate = new Date(body.startDate)
 
@@ -76,8 +84,8 @@ export async function POST(request: Request) {
     }).returning({ id: recurringInvoices.id })
 
     return NextResponse.json({ success: true, id: newRecurring.id })
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Failed to create recurring invoice:', error)
-    return NextResponse.json({ error: error.message }, { status: 500 })
+    return NextResponse.json({ error: error instanceof Error ? error.message : 'Internal error' }, { status: 500 })
   }
 }

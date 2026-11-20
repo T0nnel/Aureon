@@ -15,6 +15,9 @@ export async function DELETE(
     const authData = await getAuthenticatedUserAndOrg()
     const org = authData?.organization
     if (!org) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    if (!['owner', 'admin', 'finance_manager'].includes(authData.role || '')) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+    }
 
     // Verify ownership
     const [config] = await db
@@ -54,8 +57,8 @@ export async function DELETE(
         if (inv.externalId && inv.externalProvider === 'quickbooks') {
           try {
             await qb.deleteInvoice(inv.externalId)
-          } catch (err: any) {
-            console.error(`Failed to delete QB invoice ${inv.externalId}:`, err.message)
+          } catch (err: unknown) {
+            console.error(`Failed to delete QB invoice ${inv.externalId}:`, err instanceof Error ? err.message : 'Unknown provider error')
             // Non-fatal — continue deleting others
           }
         }
@@ -75,8 +78,8 @@ export async function DELETE(
       .where(and(eq(recurringInvoices.id, id), eq(recurringInvoices.organizationId, org.id)))
 
     return NextResponse.json({ success: true })
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('DELETE /api/recurring-invoices/[id] error:', err)
-    return NextResponse.json({ error: err.message || 'Internal error' }, { status: 500 })
+    return NextResponse.json({ error: err instanceof Error ? err.message : 'Internal error' }, { status: 500 })
   }
 }

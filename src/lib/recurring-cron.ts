@@ -17,7 +17,6 @@ import {
   substituteVariables,
   LineItem,
 } from './recurring-invoices'
-import { sendEmail } from './email'
 import { log } from './logger'
 
 /**
@@ -34,51 +33,6 @@ export function formatCycleBillingPeriod(cycleDate: Date, scheduleType: string):
     return `${formatBillingPeriod(cycleDate)}-w${cycleDate.toISOString().slice(0, 10)}`
   }
   return formatBillingPeriod(cycleDate)
-}
-
-/**
- * Send an auto-send invoice to the client via Resend.
- * Marks the invoice `sent` only when Resend actually accepted the email,
- * or when demo mode simulated the send. Otherwise marks it `failed`.
- */
-async function deliverAutoSendInvoice(
-  inv: typeof invoices.$inferSelect,
-  clientName: string,
-  clientEmail: string,
-  orgId: string,
-): Promise<void> {
-  const result = await sendEmail({
-    to: clientEmail,
-    subject: `Invoice ${inv.invoiceNumber}`,
-    text:
-      `Hi ${clientName},\n\n` +
-      `Please find invoice ${inv.invoiceNumber} for $${(Number(inv.amount) / 100).toFixed(2)}.\n` +
-      `It is due on ${new Date(inv.dueDate).toLocaleDateString()}.\n\n` +
-      (inv.customerMessage ? `${inv.customerMessage}\n\n` : '') +
-      `Thank you,\nFinance Operations Team`,
-  })
-
-  if (result.success) {
-    await db.update(invoices)
-      .set({ status: 'sent', syncLastError: null })
-      .where(eq(invoices.id, inv.id))
-    await db.insert(activities).values({
-      organizationId: orgId,
-      type: result.simulated ? 'email_simulated' : 'email_sent',
-      description: `Auto-sent recurring invoice ${inv.invoiceNumber} to ${clientName}`,
-      metadata: JSON.stringify({ invoiceId: inv.id, simulated: result.simulated === true }),
-    })
-  } else {
-    await db.update(invoices)
-      .set({ status: 'failed', syncLastError: result.error })
-      .where(eq(invoices.id, inv.id))
-    await db.insert(activities).values({
-      organizationId: orgId,
-      type: 'email_failed',
-      description: `Failed to auto-send recurring invoice ${inv.invoiceNumber}: ${result.error}`,
-      metadata: JSON.stringify({ invoiceId: inv.id, error: result.error }),
-    })
-  }
 }
 
 // ────────────────────────────────────────────────────────────
@@ -217,7 +171,9 @@ async function processOneRecurringInvoice(
       issueDate,
       dueDate,
       status: 'created_locally',
-      sendMethod: config.autoSend ? 'SYSTEM' : 'USER',
+      // Legacy `autoSend` values are intentionally ignored: customer delivery
+      // is disabled until an explicit, separately reviewed launch decision.
+      sendMethod: 'USER',
     })
 
     const nextInvoiceDate = calculateNextInvoiceDate(
@@ -244,7 +200,7 @@ async function processOneRecurringInvoice(
     meta: { invoiceId, invoiceNumber, billingPeriod, total: config.total, autoSend: config.autoSend },
   })
 
-  // ── Delivery routing (QB push, then auto-send / approval fallback) ──
+  // ── Delivery routing (QuickBooks push, then human approval) ──
   await routeGeneratedInvoice(invoiceId, orgId, config)
 }
 
@@ -272,9 +228,8 @@ async function advanceScheduleOnly(
 // ────────────────────────────────────────────────────────────
 
 /**
- * Push a generated invoice to QuickBooks. On success the invoice becomes
- * `ready_for_review` + synced; auto-send invoices are then emailed, and
- * SYSTEM invoices without a client email get an approval request instead.
+ * Push a generated invoice to QuickBooks. Customer communication remains
+ * behind a human approval request, regardless of legacy schedule settings.
  */
 async function routeGeneratedInvoice(
   invoiceId: string,
@@ -347,17 +302,7 @@ async function routeGeneratedInvoice(
     const clientName = client?.name || 'Client'
     const clientEmail = client?.email || ''
 
-    if (inv.sendMethod !== 'USER' && clientEmail) {
-      // Auto-send: actually deliver via Resend before marking 'sent'.
-      await deliverAutoSendInvoice(inv, clientName, clientEmail, orgId)
-    } else {
-      // SYSTEM without a client email (or manual): queue for review.
-      if (inv.sendMethod === 'SYSTEM' && !clientEmail) {
-        await db.update(invoices)
-          .set({ status: 'ready_for_review' })
-          .where(eq(invoices.id, invoiceId))
-      }
-
+    {
       const { buildFollowUpPayload } = await import('@/lib/follow-up')
       const payload = buildFollowUpPayload({
         invoiceId: inv.id,
@@ -369,8 +314,8 @@ async function routeGeneratedInvoice(
         daysOverdue: 0,
         subject: `Invoice ${inv.invoiceNumber} Ready for Review`,
         body: clientEmail
-          ? `Your recurring invoice for ${clientName} is ready to be sent.`
-          : `Your recurring invoice for ${clientName} was generated but the client has no email on file. Please add an email to send it.`,
+          ? `Hello ${clientName},\n\nInvoice ${inv.invoiceNumber} for ${(Number(inv.amount) / 100).toFixed(2)} ${inv.currency} is ready for your review. It is due on ${new Date(inv.dueDate).toLocaleDateString()}. Please use the payment instructions shown on your invoice. If you have already paid, please disregard this message.\n\nThank you,\nFinance team`
+          : `Invoice ${inv.invoiceNumber} was generated, but no customer email is on file. Add and verify the recipient before creating a customer message.`,
         reasoning: 'Generated from recurring invoice configuration.',
         urgencyLevel: 'gentle' as const,
       })

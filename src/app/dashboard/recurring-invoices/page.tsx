@@ -2,7 +2,7 @@ import { getAuthenticatedUserAndOrg } from '@/utils/auth'
 import { db } from '@/db'
 import { recurringInvoices, clients } from '@/db/schema'
 import { eq, desc } from 'drizzle-orm'
-import { Plus, Repeat, Settings, PauseCircle, PlayCircle, AlertCircle } from 'lucide-react'
+import { Plus, Repeat, Settings, PauseCircle, AlertCircle } from 'lucide-react'
 import Link from 'next/link'
 import { hasFeature } from '@/lib/plans'
 
@@ -35,7 +35,7 @@ export default async function RecurringInvoicesPage() {
             Recurring Invoices
           </h1>
           <p className="text-muted-foreground mt-1 text-sm max-w-xl">
-            Set it once. Aureon handles the rest. Automatically generate invoices, sync to QuickBooks, and send on schedule.
+            Set a schedule for invoice preparation and QuickBooks sync. Review and approve every customer message before it is sent.
           </p>
         </div>
         <Link
@@ -142,11 +142,7 @@ function RecurringInvoiceCard({ config, client }: { config: any, client: any }) 
           </div>
           
           <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border border-border">
-            {config.autoSend ? (
-              <><PlayCircle className="h-3.5 w-3.5 text-emerald-500" /> Auto-Send On</>
-            ) : (
-              <><PauseCircle className="h-3.5 w-3.5 text-amber-500" /> Review First</>
-            )}
+            <><PauseCircle className="h-3.5 w-3.5 text-amber-500" /> Review First</>
           </div>
           
           <div className="text-muted-foreground group-hover:text-foreground transition-colors">

@@ -13,6 +13,9 @@ export async function PATCH(
     const authData = await getAuthenticatedUserAndOrg()
     const org = authData?.organization
     if (!org) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    if (!['owner', 'admin', 'finance_manager'].includes(authData.role || '')) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+    }
     const body = await request.json()
     const { status } = body
 
@@ -33,8 +36,8 @@ export async function PATCH(
     }
 
     return NextResponse.json({ success: true, id: updated[0].id, status })
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Failed to update recurring invoice status:', error)
-    return NextResponse.json({ error: error.message }, { status: 500 })
+    return NextResponse.json({ error: error instanceof Error ? error.message : 'Internal error' }, { status: 500 })
   }
 }

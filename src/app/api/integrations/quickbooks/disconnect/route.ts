@@ -1,14 +1,16 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { db } from '@/db';
 import { integrations } from '@/db/schema';
 import { eq, and } from 'drizzle-orm';
+import { getAuthenticatedUserAndOrg } from '@/utils/auth';
 
-export async function POST(request: NextRequest) {
+export async function POST() {
   try {
-    const { orgId } = await request.json();
-
-    if (!orgId) {
-      return NextResponse.json({ error: 'Organization ID is required' }, { status: 400 });
+    const authData = await getAuthenticatedUserAndOrg();
+    const orgId = authData?.organizationId;
+    if (!orgId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    if (!['owner', 'admin'].includes(authData.role || '')) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
     const existing = await db.query.integrations.findFirst({
@@ -22,12 +24,16 @@ export async function POST(request: NextRequest) {
         refreshTokenEncrypted: null,
         tokenExpiresAt: null,
         updatedAt: new Date()
-      }).where(eq(integrations.id, existing.id));
+      }).where(and(
+        eq(integrations.id, existing.id),
+        eq(integrations.organizationId, orgId),
+        eq(integrations.provider, 'quickbooks'),
+      ));
     }
 
     return NextResponse.json({ success: true });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('QuickBooks disconnect error:', error);
-    return NextResponse.json({ error: error.message || 'Disconnect failed' }, { status: 500 });
+    return NextResponse.json({ error: error instanceof Error ? error.message : 'Disconnect failed' }, { status: 500 });
   }
 }

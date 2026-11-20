@@ -101,7 +101,7 @@ export default async function RecurringInvoiceDetail({ params }: { params: Promi
               </div>
               <div>
                 <span className="block text-muted-foreground mb-1">Auto-Send</span>
-                <span className="font-medium">{config.autoSend ? 'Enabled' : 'Requires Approval'}</span>
+                <span className="font-medium">Requires approval for every customer message</span>
               </div>
             </div>
           </div>

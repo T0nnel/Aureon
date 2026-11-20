@@ -26,11 +26,16 @@ export function ApprovalCard({ request }: ApprovalCardProps) {
   const [emailBody, setEmailBody] = useState(data.body || '')
   const [loading, setLoading] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
+  const [actionError, setActionError] = useState<string | null>(null)
 
   async function handleApprove() {
     setLoading('approve')
+    setActionError(null)
     try {
-      await approveRequestAction(request.id, emailBody)
+      const result = await approveRequestAction(request.id, emailBody)
+      if (!result.success) setActionError(result.error || 'The message was not sent.')
+    } catch {
+      setActionError('The request could not be processed. Check its status before taking further action.')
     } finally {
       setLoading(null)
     }
@@ -105,6 +110,12 @@ export function ApprovalCard({ request }: ApprovalCardProps) {
       {/* Expanded Panel */}
       {expanded && (
         <div className="border-t border-border/40 px-4 py-4 space-y-4 bg-muted/5">
+
+          {actionError && (
+            <div role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
+              {actionError}
+            </div>
+          )}
 
           {data.reasoning && (
             <div className="text-xs bg-primary/5 border border-primary/15 p-2.5 rounded-lg text-muted-foreground flex items-start gap-2">
