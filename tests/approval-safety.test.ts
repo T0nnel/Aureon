@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { isInvoiceSendable } from '@/lib/approval-safety'
+import {
+  canAutoSendRecurringInvoice,
+  isInvoiceSendable,
+  isQuickBooksInvoiceLink,
+} from '@/lib/approval-safety'
 
 describe('isInvoiceSendable', () => {
   it.each(['sent', 'overdue'])(
@@ -15,6 +19,7 @@ describe('isInvoiceSendable', () => {
   it('permits only ready-for-review invoices for invoice dispatch', () => {
     expect(isInvoiceSendable('send_invoice', 'ready_for_review', 12500)).toBe(true)
     expect(isInvoiceSendable('send_invoice', 'sent', 12500)).toBe(false)
+    expect(isInvoiceSendable('send_invoice', 'email_sending', 12500)).toBe(false)
   })
 
   it.each([0, -1, 0.5, Number.NaN])('blocks invalid invoice amounts: %s', (amount) => {
@@ -23,5 +28,33 @@ describe('isInvoiceSendable', () => {
 
   it('blocks unknown approval action types', () => {
     expect(isInvoiceSendable('unknown', 'sent', 12500)).toBe(false)
+  })
+})
+
+describe('recurring invoice email authorization', () => {
+  const validLink = 'https://app.qbo.intuit.com/app/invoice?txnId=123'
+
+  it('accepts HTTPS QuickBooks-hosted invoice links only', () => {
+    expect(isQuickBooksInvoiceLink(validLink)).toBe(true)
+    expect(isQuickBooksInvoiceLink('http://app.qbo.intuit.com/invoice')).toBe(false)
+    expect(isQuickBooksInvoiceLink('https://example.com/invoice')).toBe(false)
+    expect(isQuickBooksInvoiceLink('javascript:alert(1)')).toBe(false)
+  })
+
+  it('requires opt-in, a prior real human-approved send, the same recipient, and a valid link', () => {
+    const base = {
+      autoSendEnabled: true,
+      hasPriorHumanApprovedSend: true,
+      approvedRecipient: 'client@example.com',
+      currentRecipient: 'CLIENT@example.com',
+      invoiceLink: validLink,
+    }
+    expect(canAutoSendRecurringInvoice(base)).toBe(true)
+    expect(canAutoSendRecurringInvoice({ ...base, autoSendEnabled: false })).toBe(false)
+    expect(canAutoSendRecurringInvoice({ ...base, hasPriorHumanApprovedSend: false })).toBe(false)
+    expect(canAutoSendRecurringInvoice({ ...base, currentRecipient: 'other@example.com' })).toBe(false)
+    expect(canAutoSendRecurringInvoice({ ...base, invoiceLink: null })).toBe(false)
+    // Demo-mode simulated sends do not create the required real-approval marker.
+    expect(canAutoSendRecurringInvoice({ ...base, hasPriorHumanApprovedSend: false })).toBe(false)
   })
 })

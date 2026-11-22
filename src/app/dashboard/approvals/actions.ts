@@ -3,10 +3,11 @@
 import { revalidatePath } from 'next/cache'
 import { requireRole } from '@/utils/permissions'
 import { db } from '@/db'
-import { approvalRequests, activities, invoices, clients } from '@/db/schema'
+import { approvalRequests, activities, invoices, clients, recurringInvoices } from '@/db/schema'
 import { eq, and } from 'drizzle-orm'
 import { parseFollowUpPayload } from '@/lib/follow-up'
-import { isInvoiceSendable } from '@/lib/approval-safety'
+import { isInvoiceSendable, isQuickBooksInvoiceLink } from '@/lib/approval-safety'
+import { sendEmail } from '@/lib/email'
 
 export async function approveRequestAction(requestId: string, editedBody?: string) {
   const { organizationId: orgId } = await requireRole(['owner', 'admin', 'finance_manager'])
@@ -41,6 +42,8 @@ export async function approveRequestAction(requestId: string, editedBody?: strin
 
   const finalSubject = payload.subject || `Invoice #${payload.invoiceNumber}`
   const finalBody = payload.body || 'Please pay your invoice.'
+  let invoiceClaimed = false
+  let emailWasSimulated = false
 
   try {
     const clientEmail = payload.clientEmail
@@ -65,38 +68,86 @@ export async function approveRequestAction(requestId: string, editedBody?: strin
       throw new Error('Invoice amount changed since this draft; create a fresh review.')
     }
 
-    const { Resend } = await import('resend')
-    const resend = new Resend(process.env.RESEND_API_KEY)
-
-    if (process.env.NEXT_PUBLIC_DEMO_MODE === 'true') {
-      console.log('DEMO MODE: Simulated sending email to', payload.clientEmail)
-    } else {
-      const { error: resendError } = await resend.emails.send({
-        from: process.env.RESEND_FROM_EMAIL || 'Nova from Aureon <nova@aureon.ai>',
-        to: clientEmail,
-        subject: finalSubject,
-        text: finalBody,
-      })
-
-      if (resendError) {
-        throw new Error(resendError.message)
-      }
+    if (req.actionType === 'send_invoice' && !isQuickBooksInvoiceLink(payload.invoiceUrl)) {
+      throw new Error('A valid QuickBooks hosted invoice link is required before sending.')
     }
 
-    await db.update(approvalRequests)
-      .set({ status: 'sent' })
-      .where(and(
-        eq(approvalRequests.id, requestId),
-        eq(approvalRequests.organizationId, orgId),
-        eq(approvalRequests.status, 'approved'),
-      ))
+    if (req.actionType === 'send_invoice') {
+      const invoiceClaim = await db.update(invoices)
+        .set({ status: 'email_sending' })
+        .where(and(
+          eq(invoices.id, invoice.id),
+          eq(invoices.organizationId, orgId),
+          eq(invoices.status, 'ready_for_review'),
+        ))
+        .returning({ id: invoices.id })
+      if (invoiceClaim.length === 0) {
+        throw new Error('This invoice is already being sent or is no longer ready for review.')
+      }
+      invoiceClaimed = true
+    }
 
-    await db.insert(activities).values({
-      organizationId: orgId,
-      type: 'email_sent',
-      description: `Sent payment reminder for Invoice #${payload.invoiceNumber} to ${payload.clientName}`,
-      metadata: JSON.stringify(payload),
+    const emailText = req.actionType === 'send_invoice'
+      ? `${finalBody.trim()}\n\nView and pay your invoice:\n${payload.invoiceUrl}`
+      : finalBody
+    const emailResult = await sendEmail({
+      to: clientEmail,
+      subject: finalSubject,
+      text: emailText,
     })
+    if (!emailResult.success) throw new Error(emailResult.error || 'Email provider did not confirm delivery.')
+    emailWasSimulated = emailResult.simulated === true
+
+    await db.transaction(async (tx) => {
+      const sentRequest = await tx.update(approvalRequests)
+        .set({
+          status: 'sent',
+          ...(req.actionType === 'send_invoice' && invoice.recurringInvoiceId && !emailWasSimulated
+            ? { payload: JSON.stringify({ ...payload, deliveryMode: 'human-approved' }) }
+            : {}),
+        })
+        .where(and(
+          eq(approvalRequests.id, requestId),
+          eq(approvalRequests.organizationId, orgId),
+          eq(approvalRequests.status, 'approved'),
+        ))
+        .returning({ id: approvalRequests.id })
+      if (sentRequest.length === 0) throw new Error('Approval state changed during delivery.')
+
+      if (req.actionType === 'send_invoice') {
+        const sentInvoice = await tx.update(invoices)
+          .set({ status: 'sent', syncLastError: null })
+          .where(and(
+            eq(invoices.id, invoice.id),
+            eq(invoices.organizationId, orgId),
+            eq(invoices.status, 'email_sending'),
+          ))
+          .returning({ id: invoices.id })
+        if (sentInvoice.length === 0) throw new Error('Invoice send state changed during delivery.')
+
+        // A real, successfully approved first send unlocks follow-on automation
+        // for this recurring schedule. Demo-mode simulations never unlock it.
+        if (invoice.recurringInvoiceId && !emailWasSimulated) {
+          await tx.update(recurringInvoices)
+            .set({ autoSend: true })
+            .where(and(
+              eq(recurringInvoices.id, invoice.recurringInvoiceId),
+              eq(recurringInvoices.organizationId, orgId),
+            ))
+        }
+      }
+    })
+
+    try {
+      await db.insert(activities).values({
+        organizationId: orgId,
+        type: 'email_sent',
+        description: `${emailWasSimulated ? 'Simulated' : 'Sent'} ${req.actionType === 'send_invoice' ? 'invoice' : 'payment reminder'} for Invoice #${payload.invoiceNumber} to ${payload.clientName}`,
+        metadata: JSON.stringify(payload),
+      })
+    } catch (activityError) {
+      console.error('Email succeeded but activity logging failed:', activityError)
+    }
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : 'Unknown network error'
     console.error('Failed to send approved email; request requires reconciliation.')
@@ -108,6 +159,16 @@ export async function approveRequestAction(requestId: string, editedBody?: strin
         eq(approvalRequests.organizationId, orgId),
         eq(approvalRequests.status, 'approved'),
       ))
+
+    if (invoiceClaimed) {
+      await db.update(invoices)
+        .set({ status: 'failed', syncLastError: 'Email dispatch failed or is uncertain; reconcile provider delivery before retrying.' })
+        .where(and(
+          eq(invoices.id, payload.invoiceId),
+          eq(invoices.organizationId, orgId),
+          eq(invoices.status, 'email_sending'),
+        ))
+    }
 
     await db.insert(activities).values({
       organizationId: orgId,

@@ -4,9 +4,10 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Textarea } from '@/components/ui/textarea'
-import { Check, X, Clock, Edit3, Send, Sparkles, Loader2, Copy, CheckCircle2, ChevronDown, ChevronUp, Mail } from 'lucide-react'
+import { X, Clock, Edit3, Send, Sparkles, Loader2, Copy, CheckCircle2, ChevronDown, ChevronUp, Mail } from 'lucide-react'
 import { approveRequestAction, rejectRequestAction, snoozeRequestAction } from './actions'
 import { parseFollowUpPayload } from '@/lib/follow-up'
+import { isQuickBooksInvoiceLink } from '@/lib/approval-safety'
 
 interface ApprovalCardProps {
   request: {
@@ -117,14 +118,32 @@ export function ApprovalCard({ request }: ApprovalCardProps) {
             </div>
           )}
 
-          {data.reasoning && (
+            {data.reasoning && (
             <div className="text-xs bg-primary/5 border border-primary/15 p-2.5 rounded-lg text-muted-foreground flex items-start gap-2">
               <Sparkles className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
-              <span><span className="font-semibold text-primary">Nova's Strategy:</span> {data.reasoning}</span>
+              <span><span className="font-semibold text-primary">Nova&apos;s Strategy:</span> {data.reasoning}</span>
             </div>
-          )}
+            )}
 
-          <div className="space-y-1.5">
+            {request.actionType === 'send_invoice' && (
+              <div className="rounded-lg border border-primary/20 bg-primary/5 p-3 text-sm">
+                <p className="mb-1 font-medium">QuickBooks invoice link</p>
+                {isQuickBooksInvoiceLink(data.invoiceUrl) ? (
+                  <a
+                    href={data.invoiceUrl}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="break-all text-primary underline underline-offset-2"
+                  >
+                    {data.invoiceUrl}
+                  </a>
+                ) : (
+                  <p className="text-destructive">No valid hosted invoice link is available; this email cannot be sent.</p>
+                )}
+              </div>
+            )}
+
+            <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span className="font-medium text-foreground">Subject: {data.subject}</span>
               <div className="flex items-center gap-2">

@@ -49,7 +49,7 @@ export async function POST(request: Request) {
 
     if (body.autoSend) {
       return NextResponse.json(
-        { error: 'Automatic customer sending is disabled. Invoices require human review.' },
+        { error: 'Automatic sending can only be enabled after the first real recurring invoice email is reviewed, approved, and sent.' },
         { status: 400 }
       )
     }

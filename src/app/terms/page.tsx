@@ -25,7 +25,7 @@ export default function TermsPage() {
         <CardHeader><CardTitle>2. Description of Service</CardTitle></CardHeader>
         <CardContent className="text-sm text-muted-foreground space-y-2">
           <p>Aureon is an AI-powered financial operations platform designed to help freelancers and agencies manage outstanding invoices, identify cash-flow risks, and automate professional follow-up communications.</p>
-          <p>All AI-generated communications (email drafts) require explicit human approval before being sent. Aureon never sends emails on your behalf without your review and confirmation.</p>
+          <p>The first email for a recurring invoice series requires explicit human review and approval. After that first email is successfully approved and sent, later invoices in the same series may be emailed automatically to the same saved recipient. Other AI-generated communications require human approval before sending.</p>
         </CardContent>
       </Card>
 

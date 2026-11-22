@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import { Repeat, PauseCircle, Plus, Clock, Settings } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 
@@ -52,7 +51,7 @@ export default function DemoRecurringInvoicesPage() {
             Recurring Invoices
           </h1>
           <p className="text-muted-foreground mt-1 text-sm max-w-xl">
-            Aureon can prepare invoices on a schedule. Review and approve each customer message before sending.
+            The first email in each recurring invoice series is reviewed and approved by a person. Later emails may be sent automatically to the same recipient.
           </p>
         </div>
         <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary text-sm font-medium rounded-lg border border-primary/20 pointer-events-none opacity-80">

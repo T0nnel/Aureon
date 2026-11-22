@@ -8,7 +8,7 @@ import {
   organizations,
   integrations,
 } from '@/db/schema'
-import { eq, lte, and, sql } from 'drizzle-orm'
+import { eq, lte, and, sql, inArray, desc } from 'drizzle-orm'
 import { randomUUID } from 'crypto'
 import {
   calculateNextInvoiceDate,
@@ -18,6 +18,9 @@ import {
   LineItem,
 } from './recurring-invoices'
 import { log } from './logger'
+import { sendEmail } from './email'
+import { buildInvoiceEmail } from './invoice-email'
+import { canAutoSendRecurringInvoice, isQuickBooksInvoiceLink } from './approval-safety'
 
 /**
  * Billing period key used for idempotency on
@@ -171,8 +174,8 @@ async function processOneRecurringInvoice(
       issueDate,
       dueDate,
       status: 'created_locally',
-      // Legacy `autoSend` values are intentionally ignored: customer delivery
-      // is disabled until an explicit, separately reviewed launch decision.
+      // A stored autoSend flag cannot authorize delivery by itself. The approval
+      // action enables it only after the first real human-reviewed send succeeds.
       sendMethod: 'USER',
     })
 
@@ -227,10 +230,7 @@ async function advanceScheduleOnly(
 // Delivery routing + QuickBooks push
 // ────────────────────────────────────────────────────────────
 
-/**
- * Push a generated invoice to QuickBooks. Customer communication remains
- * behind a human approval request, regardless of legacy schedule settings.
- */
+/** Push to QuickBooks, then review the first send or gate later automation. */
 async function routeGeneratedInvoice(
   invoiceId: string,
   orgId: string,
@@ -286,6 +286,10 @@ async function routeGeneratedInvoice(
     }
 
     const qbInvoice = await qb.createInvoice(qbInvoiceData)
+    const invoiceUrl = await qb.getInvoiceLink(qbInvoice.Id)
+    if (!isQuickBooksInvoiceLink(invoiceUrl)) {
+      throw new Error('QuickBooks did not return a hosted invoice link. Check that online invoice payments are enabled before sending.')
+    }
 
     await db.update(invoices)
       .set({
@@ -302,6 +306,30 @@ async function routeGeneratedInvoice(
     const clientName = client?.name || 'Client'
     const clientEmail = client?.email || ''
 
+    const approvedRecipient = await getPriorApprovedRecurringRecipient(orgId, config.id)
+    const autoSendAllowed = canAutoSendRecurringInvoice({
+      autoSendEnabled: config.autoSend,
+      hasPriorHumanApprovedSend: approvedRecipient !== null,
+      approvedRecipient: approvedRecipient?.recipient,
+      currentRecipient: clientEmail,
+      invoiceLink: invoiceUrl,
+    })
+
+    if (autoSendAllowed && clientEmail) {
+      await sendRecurringInvoiceAutomatically({
+        orgId,
+        invoiceId: inv.id,
+        clientName,
+        clientEmail,
+        invoiceNumber: inv.invoiceNumber,
+        amountCents: Number(inv.amount),
+        currency: inv.currency,
+        dueDate: inv.dueDate,
+        invoiceUrl,
+      })
+      return
+    }
+
     {
       const { buildFollowUpPayload } = await import('@/lib/follow-up')
       const payload = buildFollowUpPayload({
@@ -310,6 +338,7 @@ async function routeGeneratedInvoice(
         clientId: inv.clientId,
         clientName,
         clientEmail,
+        invoiceUrl,
         amountFormatted: `$${(Number(inv.amount) / 100).toFixed(2)}`,
         daysOverdue: 0,
         subject: `Invoice ${inv.invoiceNumber} Ready for Review`,
@@ -338,5 +367,128 @@ async function routeGeneratedInvoice(
       syncLastError: err instanceof Error ? err.message : 'Unknown QuickBooks sync error',
       syncAttemptCount: sql`sync_attempt_count + 1`
     }).where(eq(invoices.id, invoiceId))
+  }
+}
+
+
+async function getPriorApprovedRecurringRecipient(
+  orgId: string,
+  recurringInvoiceId: string,
+): Promise<{ recipient: string | null } | null> {
+  const requests = await db.select({ payload: approvalRequests.payload })
+    .from(approvalRequests)
+    .where(and(
+      eq(approvalRequests.organizationId, orgId),
+      eq(approvalRequests.actionType, 'send_invoice'),
+      eq(approvalRequests.status, 'sent'),
+    ))
+    .orderBy(desc(approvalRequests.createdAt))
+    .limit(250)
+
+  const approvedPayloads: Array<{ invoiceId: string; clientEmail: string | null }> = []
+  for (const request of requests) {
+    try {
+      const payload = JSON.parse(request.payload || '{}') as Record<string, unknown>
+      if (payload.deliveryMode !== 'human-approved' || typeof payload.invoiceId !== 'string') continue
+      approvedPayloads.push({
+        invoiceId: payload.invoiceId,
+        clientEmail: typeof payload.clientEmail === 'string' ? payload.clientEmail : null,
+      })
+    } catch {
+      // Ignore malformed historic payloads; they cannot authorize automation.
+    }
+  }
+
+  const candidateIds = [...new Set(approvedPayloads.map((payload) => payload.invoiceId))]
+  if (candidateIds.length === 0) return null
+
+  const priorInvoices = await db.select({ id: invoices.id })
+    .from(invoices)
+    .where(and(
+      eq(invoices.organizationId, orgId),
+      eq(invoices.recurringInvoiceId, recurringInvoiceId),
+      inArray(invoices.id, candidateIds),
+    ))
+  const matchingIds = new Set(priorInvoices.map((invoice) => invoice.id))
+  const approvedPayload = approvedPayloads.find((payload) => matchingIds.has(payload.invoiceId))
+  return approvedPayload ? { recipient: approvedPayload.clientEmail } : null
+}
+
+async function sendRecurringInvoiceAutomatically(input: {
+  orgId: string
+  invoiceId: string
+  clientName: string
+  clientEmail: string
+  invoiceNumber: string
+  amountCents: number
+  currency: string
+  dueDate: Date
+  invoiceUrl: string
+}): Promise<void> {
+  const claim = await db.update(invoices)
+    .set({ status: 'email_sending' })
+    .where(and(
+      eq(invoices.id, input.invoiceId),
+      eq(invoices.organizationId, input.orgId),
+      eq(invoices.status, 'ready_for_review'),
+    ))
+    .returning({ id: invoices.id })
+  if (claim.length === 0) return
+
+  try {
+    const email = buildInvoiceEmail({
+      clientName: input.clientName,
+      invoiceNumber: input.invoiceNumber,
+      amountFormatted: new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: input.currency,
+      }).format(input.amountCents / 100),
+      dueDate: input.dueDate.toLocaleDateString('en-US'),
+      invoiceLink: input.invoiceUrl,
+    })
+    const result = await sendEmail({ to: input.clientEmail, ...email })
+    if (!result.success) throw new Error(result.error || 'Email provider did not confirm delivery.')
+
+    const sentInvoice = await db.update(invoices)
+      .set({ status: 'sent', syncLastError: null })
+      .where(and(
+        eq(invoices.id, input.invoiceId),
+        eq(invoices.organizationId, input.orgId),
+        eq(invoices.status, 'email_sending'),
+      ))
+      .returning({ id: invoices.id })
+    if (sentInvoice.length === 0) {
+      throw new Error('Invoice state changed after provider dispatch; reconcile before retrying.')
+    }
+
+    try {
+      await db.insert(activities).values({
+        organizationId: input.orgId,
+        type: 'email_sent',
+        description: `${result.simulated ? 'Simulated' : 'Sent'} recurring invoice #${input.invoiceNumber} to ${input.clientName}`,
+        metadata: JSON.stringify({ invoiceId: input.invoiceId, invoiceNumber: input.invoiceNumber, clientEmail: input.clientEmail }),
+      })
+    } catch (activityError) {
+      console.error('Recurring invoice email succeeded but activity logging failed:', activityError)
+    }
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Unknown email delivery error'
+    await db.update(invoices)
+      .set({
+        status: 'failed',
+        syncStatus: 'synced',
+        syncLastError: `Invoice email failed or is uncertain; reconcile delivery before retrying. ${message}`,
+      })
+      .where(and(
+        eq(invoices.id, input.invoiceId),
+        eq(invoices.organizationId, input.orgId),
+        eq(invoices.status, 'email_sending'),
+      ))
+    await db.insert(activities).values({
+      organizationId: input.orgId,
+      type: 'email_failed',
+      description: `Recurring invoice email failed or is uncertain for Invoice #${input.invoiceNumber}; reconcile before retrying.`,
+      metadata: JSON.stringify({ invoiceId: input.invoiceId, invoiceNumber: input.invoiceNumber, error: message }),
+    })
   }
 }

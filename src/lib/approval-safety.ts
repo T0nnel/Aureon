@@ -8,3 +8,31 @@ export function isInvoiceSendable(actionType: string, status: string, amountCent
   if (actionType === 'send_invoice') return normalizedStatus === 'ready_for_review'
   return false
 }
+
+export function isQuickBooksInvoiceLink(value: unknown): value is string {
+  if (typeof value !== 'string') return false
+  try {
+    const url = new URL(value)
+    const host = url.hostname.toLowerCase()
+    return url.protocol === 'https:' && (
+      host === 'intuit.com' || host.endsWith('.intuit.com') ||
+      host === 'quickbooks.com' || host.endsWith('.quickbooks.com')
+    )
+  } catch {
+    return false
+  }
+}
+
+export function canAutoSendRecurringInvoice(input: {
+  autoSendEnabled: boolean
+  hasPriorHumanApprovedSend: boolean
+  approvedRecipient: string | null | undefined
+  currentRecipient: string | null | undefined
+  invoiceLink: unknown
+}): boolean {
+  return input.autoSendEnabled &&
+    input.hasPriorHumanApprovedSend &&
+    Boolean(input.approvedRecipient?.trim()) &&
+    input.approvedRecipient!.trim().toLowerCase() === input.currentRecipient?.trim().toLowerCase() &&
+    isQuickBooksInvoiceLink(input.invoiceLink)
+}

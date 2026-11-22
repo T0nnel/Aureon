@@ -24,7 +24,7 @@ interface RecurringInvoiceSetupProps {
   orgName: string
 }
 
-export function RecurringInvoiceSetup({ clients, hasQuickBooks, orgId, orgName }: RecurringInvoiceSetupProps) {
+export function RecurringInvoiceSetup({ clients, hasQuickBooks, orgName }: RecurringInvoiceSetupProps) {
   const router = useRouter()
 
   const [step, setStep] = useState(1)
@@ -87,7 +87,7 @@ export function RecurringInvoiceSetup({ clients, hasQuickBooks, orgId, orgName }
     
     try {
       const totals = calculateTotals()
-      const selected = clients.find((c: any) => c.id === formData.clientId)
+      const selected = clients.find((c) => c.id === formData.clientId)
       
       const payload = {
         ...formData,
@@ -111,14 +111,14 @@ export function RecurringInvoiceSetup({ clients, hasQuickBooks, orgId, orgName }
       router.push('/dashboard/recurring-invoices')
       router.refresh()
       
-    } catch (err: any) {
-      toast.error(err.message)
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Failed to save recurring invoice')
     } finally {
       setLoading(false)
     }
   }
   
-  const selectedClient = clients.find((c: any) => c.id === formData.clientId)
+  const selectedClient = clients.find((c) => c.id === formData.clientId)
   const totals = calculateTotals()
 
   return (
@@ -385,9 +385,9 @@ export function RecurringInvoiceSetup({ clients, hasQuickBooks, orgId, orgName }
             />
 
             <div className="p-4 bg-muted/50 rounded-lg border border-border mt-6">
-              <span className="font-medium block">Customer sending is disabled</span>
+              <span className="font-medium block">Review the first customer email</span>
               <span className="text-sm text-muted-foreground block">
-                Generated invoices require a person to review and approve each customer message.
+                The first invoice email in this series requires your review and approval. After a real approved send, later emails may send automatically to the same customer email address.
               </span>
             </div>
           </div>
@@ -434,7 +434,14 @@ function calcDueDate(startDate: string, terms: string) {
   return d.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/\//g, '/')
 }
 
-export function InvoicePreview({ orgName, client, startDate, paymentTerms, lineItems, totals }: any) {
+export function InvoicePreview({ orgName, client, startDate, paymentTerms, lineItems, totals }: {
+  orgName: string
+  client?: ClientOption | null
+  startDate: string
+  paymentTerms: string
+  lineItems: LineItem[]
+  totals: { subtotal: number; tax: number; discount: number; total: number }
+}) {
   const invoiceDate = startDate
     ? new Date(startDate).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/\//g, '/')
     : new Date().toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/\//g, '/')
@@ -505,7 +512,7 @@ export function InvoicePreview({ orgName, client, startDate, paymentTerms, lineI
           </tr>
         </thead>
         <tbody>
-          {(lineItems || []).map((item: any, i: number) => (
+          {lineItems.map((item, i) => (
             <tr key={i} className="border-b border-dashed border-gray-100 last:border-0">
               <td className="px-10 py-3 text-gray-400">{invoiceDate}</td>
               <td className="px-4 py-3">

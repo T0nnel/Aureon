@@ -55,6 +55,14 @@ export class QuickBooksProvider {
     return data.Invoice;
   }
 
+  async getInvoiceLink(invoiceId: string): Promise<string | null> {
+    const data = await this.request(
+      `/invoice/${encodeURIComponent(invoiceId)}?include=invoiceLink`,
+    );
+    const invoiceLink = data?.Invoice?.InvoiceLink;
+    return typeof invoiceLink === 'string' ? invoiceLink : null;
+  }
+
   async getCompanyInfo() {
     const data = await this.request('/companyinfo/' + this.realmId);
     return data.CompanyInfo;

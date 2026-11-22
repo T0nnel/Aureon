@@ -26,7 +26,7 @@ const securityItems = [
   {
     icon: Eye,
     title: 'Human-in-the-Loop AI',
-    description: 'Aureon\'s Nova AI generates email drafts and recommendations, but never sends communications autonomously. Every proposed action must be explicitly reviewed and approved by a human operator before execution. This is a core architectural guarantee, not just a UI feature.'
+    description: 'Aureon\'s Nova AI generates email drafts and recommendations. The first email for a recurring invoice series requires human review and approval. After a real approved first send, later invoices in that same series may be emailed automatically to the same saved recipient. Other proposed communications still require human approval.'
   },
   {
     icon: Users,

@@ -1,9 +1,12 @@
+import { isQuickBooksInvoiceLink } from './approval-safety'
+
 export type FollowUpPayload = {
   invoiceId: string
   invoiceNumber: string
   clientId?: string
   clientName: string
   clientEmail: string | null
+  invoiceUrl?: string
   amountFormatted: string
   daysOverdue: number
   subject: string
@@ -19,6 +22,7 @@ export function buildFollowUpPayload(input: FollowUpPayload): FollowUpPayload {
     clientId: input.clientId,
     clientName: input.clientName,
     clientEmail: input.clientEmail ?? null,
+    invoiceUrl: isQuickBooksInvoiceLink(input.invoiceUrl) ? input.invoiceUrl : undefined,
     amountFormatted: input.amountFormatted,
     daysOverdue: input.daysOverdue,
     subject: input.subject,
@@ -47,6 +51,7 @@ export function parseFollowUpPayload(raw: string | null): FollowUpPayload {
     clientId: data.clientId ? String(data.clientId) : undefined,
     clientName: String(data.clientName ?? 'Client'),
     clientEmail: (data.clientEmail as string | null) ?? null,
+    invoiceUrl: isQuickBooksInvoiceLink(data.invoiceUrl) ? data.invoiceUrl : undefined,
     amountFormatted: String(data.amountFormatted ?? ''),
     daysOverdue: Number(data.daysOverdue ?? 0),
     subject: String(data.subject || draft.subject || `Invoice #${data.invoiceNumber ?? ''}`),
