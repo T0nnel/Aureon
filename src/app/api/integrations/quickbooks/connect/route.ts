@@ -6,7 +6,6 @@ export async function GET(request: NextRequest) {
   try {
     const clientId = process.env.QUICKBOOKS_CLIENT_ID;
     const redirectUri = process.env.QUICKBOOKS_REDIRECT_URI;
-    const environment = process.env.QUICKBOOKS_ENVIRONMENT || 'sandbox';
 
     if (!clientId || !redirectUri) {
       return NextResponse.json({ error: 'QuickBooks configuration is missing' }, { status: 500 });
@@ -59,4 +58,3 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }
-

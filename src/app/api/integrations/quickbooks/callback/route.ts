@@ -7,6 +7,11 @@ import { eq, and } from 'drizzle-orm';
 import { trackEvent } from '@/lib/analytics';
 
 export async function GET(request: NextRequest) {
+  const appOrigin = getPublicAppOrigin();
+  if (!appOrigin) {
+    return NextResponse.json({ error: 'Public application URL is missing or invalid' }, { status: 500 });
+  }
+
   try {
     const clientId = process.env.QUICKBOOKS_CLIENT_ID;
     const clientSecret = process.env.QUICKBOOKS_CLIENT_SECRET;
@@ -25,11 +30,11 @@ export async function GET(request: NextRequest) {
 
     if (error) {
       console.error('QuickBooks OAuth Error:', error);
-      return NextResponse.redirect(new URL('/dashboard/settings/integrations?error=oauth_denied', request.url));
+      return redirectToIntegrations(appOrigin, 'error', 'oauth_denied');
     }
 
     if (!code || !stateBase64 || !realmId) {
-      return NextResponse.redirect(new URL('/dashboard/settings/integrations?error=invalid_callback', request.url));
+      return redirectToIntegrations(appOrigin, 'error', 'invalid_callback');
     }
 
     // Decode state
@@ -37,28 +42,28 @@ export async function GET(request: NextRequest) {
     try {
       const statePayload = Buffer.from(stateBase64, 'base64').toString('utf8');
       state = JSON.parse(statePayload);
-    } catch (e) {
-      return NextResponse.redirect(new URL('/dashboard/settings/integrations?error=invalid_state', request.url));
+    } catch {
+      return redirectToIntegrations(appOrigin, 'error', 'invalid_state');
     }
 
     // Verify the CSRF nonce against the cookie set during the connect flow
     const cookieNonce = request.cookies.get('qb_oauth_nonce')?.value;
     if (!cookieNonce || !state.nonce) {
-      return NextResponse.redirect(new URL('/dashboard/settings/integrations?error=csrf_missing_nonce', request.url));
+      return redirectToIntegrations(appOrigin, 'error', 'csrf_missing_nonce');
     }
     // Use timing-safe comparison to prevent timing attacks
     const nonceA = Buffer.from(cookieNonce);
     const nonceB = Buffer.from(state.nonce);
     if (nonceA.length !== nonceB.length || !crypto.timingSafeEqual(nonceA, nonceB)) {
       console.error('[QB OAuth] CSRF nonce mismatch — possible CSRF attack');
-      const response = NextResponse.redirect(new URL('/dashboard/settings/integrations?error=csrf_nonce_mismatch', request.url));
+      const response = redirectToIntegrations(appOrigin, 'error', 'csrf_nonce_mismatch');
       response.cookies.delete('qb_oauth_nonce');
       return response;
     }
 
     const { orgId } = state;
     if (!orgId) {
-      const response = NextResponse.redirect(new URL('/dashboard/settings/integrations?error=missing_org', request.url));
+      const response = redirectToIntegrations(appOrigin, 'error', 'missing_org');
       response.cookies.delete('qb_oauth_nonce');
       return response;
     }
@@ -69,7 +74,7 @@ export async function GET(request: NextRequest) {
       : 'https://oauth.platform.intuit.com/oauth2/v1/tokens/bearer';
 
     const authHeader = Buffer.from(`${clientId}:${clientSecret}`).toString('base64');
-    
+
     const tokenResponse = await fetch(tokenUrl, {
       method: 'POST',
       headers: {
@@ -87,7 +92,7 @@ export async function GET(request: NextRequest) {
     if (!tokenResponse.ok) {
       const errorData = await tokenResponse.text();
       console.error('Token exchange failed:', errorData);
-      return NextResponse.redirect(new URL('/dashboard/settings/integrations?error=token_exchange_failed', request.url));
+      return redirectToIntegrations(appOrigin, 'error', 'token_exchange_failed');
     }
 
     const tokenData = await tokenResponse.json();
@@ -128,12 +133,32 @@ export async function GET(request: NextRequest) {
     trackEvent('QUICKBOOKS_CONNECTED', { organizationId: orgId });
 
     // Redirect user back to integrations page to trigger initial sync
-    const response = NextResponse.redirect(new URL('/dashboard/settings/integrations?success=quickbooks_connected', request.url));
+    const response = redirectToIntegrations(appOrigin, 'success', 'quickbooks_connected');
     response.cookies.delete('qb_oauth_nonce');
     return response;
 
   } catch (error) {
     console.error('QuickBooks callback error:', error);
-    return NextResponse.redirect(new URL('/dashboard/settings/integrations?error=internal_error', request.url));
+    return redirectToIntegrations(appOrigin, 'error', 'internal_error');
   }
+}
+
+function getPublicAppOrigin(): URL | null {
+  const configuredUrl = process.env.NEXT_PUBLIC_APP_URL;
+  if (!configuredUrl) return null;
+
+  try {
+    const origin = new URL(configuredUrl);
+    if (!['http:', 'https:'].includes(origin.protocol) || origin.username || origin.password) return null;
+    if (process.env.NODE_ENV === 'production' && origin.protocol !== 'https:') return null;
+    return origin;
+  } catch {
+    return null;
+  }
+}
+
+function redirectToIntegrations(origin: URL, key: 'error' | 'success', value: string): NextResponse {
+  const target = new URL('/dashboard/settings/integrations', origin);
+  target.searchParams.set(key, value);
+  return NextResponse.redirect(target);
 }

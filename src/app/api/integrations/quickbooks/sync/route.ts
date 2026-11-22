@@ -1,8 +1,8 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { syncQuickBooksOrganization } from '@/lib/integrations/sync/quickbooks-sync';
 import { getOrganizationId } from '@/utils/auth';
 
-export async function POST(request: NextRequest) {
+export async function POST() {
   try {
     const orgId = await getOrganizationId();
 
@@ -16,8 +16,9 @@ export async function POST(request: NextRequest) {
     // Example: await runFinancialIntelligence(orgId);
     
     return NextResponse.json(result);
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('QuickBooks manual sync error:', error);
-    return NextResponse.json({ error: error.message || 'Sync failed' }, { status: 500 });
+    const message = error instanceof Error ? error.message : 'Sync failed';
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }
