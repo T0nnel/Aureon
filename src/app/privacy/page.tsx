@@ -35,7 +35,7 @@ export default function PrivacyPage() {
       <Card className="border-border/60">
         <CardHeader><CardTitle>3. Data Isolation</CardTitle></CardHeader>
         <CardContent className="text-sm text-muted-foreground space-y-2">
-          <p>Aureon uses a multi-tenant architecture. Each organization's data is logically isolated. We enforce strict access controls at the application level to ensure your invoice, client, and financial data is never accessible to other users or organizations.</p>
+          <p>Aureon uses a multi-tenant architecture. Each organization&apos;s data is logically isolated. We enforce strict access controls at the application level to ensure your invoice, client, and financial data is never accessible to other users or organizations.</p>
         </CardContent>
       </Card>
 
@@ -43,7 +43,7 @@ export default function PrivacyPage() {
         <CardHeader><CardTitle>4. Data Retention</CardTitle></CardHeader>
         <CardContent className="text-sm text-muted-foreground space-y-2">
           <p>We retain your data for as long as your account is active. You may request deletion of your account and associated data at any time by contacting support.</p>
-          <p>Backups may retain data for up to 30 days after deletion.</p>
+          <p>Aureon does not currently have a verified managed backup-retention period. Please contact support for current recovery information and maintain your own copies of important records.</p>
         </CardContent>
       </Card>
 
@@ -58,7 +58,7 @@ export default function PrivacyPage() {
       <Card className="border-border/60">
         <CardHeader><CardTitle>6. Contact Us</CardTitle></CardHeader>
         <CardContent className="text-sm text-muted-foreground">
-          <p>If you have questions about this policy, please contact us at <a href="mailto:privacy@aureon.ai" className="text-primary hover:underline">privacy@aureon.ai</a>.</p>
+          <p>If you have questions about this policy, please contact us at <a href="mailto:aureonservices@outlook.com" className="text-primary hover:underline">aureonservices@outlook.com</a>.</p>
         </CardContent>
       </Card>
 

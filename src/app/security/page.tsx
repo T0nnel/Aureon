@@ -77,7 +77,7 @@ export default function SecurityPage() {
         <CardContent>
           <p className="text-sm text-muted-foreground">
             If you discover a security vulnerability, please report it responsibly to{' '}
-            <a href="mailto:security@aureon.ai" className="text-primary hover:underline">security@aureon.ai</a>.
+            <a href="mailto:aureonservices@outlook.com" className="text-primary hover:underline">aureonservices@outlook.com</a>.
             We will respond within 72 hours and work with you to resolve the issue promptly.
             We ask that you do not publicly disclose vulnerabilities until they have been addressed.
           </p>

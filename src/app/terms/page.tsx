@@ -63,7 +63,7 @@ export default function TermsPage() {
       <Card className="border-border/60">
         <CardHeader><CardTitle>7. Contact</CardTitle></CardHeader>
         <CardContent className="text-sm text-muted-foreground">
-          <p>Questions about these terms? Contact us at <a href="mailto:legal@aureon.ai" className="text-primary hover:underline">legal@aureon.ai</a>.</p>
+          <p>Questions about these terms? Contact us at <a href="mailto:aureonservices@outlook.com" className="text-primary hover:underline">aureonservices@outlook.com</a>.</p>
         </CardContent>
       </Card>
 
