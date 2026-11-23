@@ -3,7 +3,9 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 // Mock the Resend SDK — email.ts imports it dynamically inside sendEmail.
 const sendMock = vi.hoisted(() => vi.fn())
 vi.mock('resend', () => ({
-  Resend: vi.fn(() => ({ emails: { send: sendMock } })),
+  Resend: vi.fn(function ResendMock() {
+    return { emails: { send: sendMock } }
+  }),
 }))
 
 import { sendEmail, isDemoMode } from '@/lib/email'
