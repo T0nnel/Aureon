@@ -99,7 +99,8 @@ describe('non-payment API route smoke tests', () => {
     expect(response.status).toBe(200)
     expect(body.status).toBe('ok')
     expect(body.checks.database).toBe('ok')
-    expect(body.checks.nova_ai).toBe('not_configured')
+    expect(body.checks.nova_ai).toBe('local_heuristics')
+    expect(body.nova_mode).toBe('in_process_rule_based_fallback')
   })
 
   it('rejects both cron methods without a configured authorization secret', async () => {

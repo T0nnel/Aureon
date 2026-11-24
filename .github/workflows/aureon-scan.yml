@@ -1,0 +1,29 @@
+name: Aureon five-minute scan
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aureon-production-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    # No runner is allocated unless an operator explicitly enables this variable.
+    if: ${{ vars.AUREON_SCAN_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the default branch
+        uses: actions/checkout@v4
+      - name: Run the authorized scan batches
+        env:
+          AUREON_APP_URL: https://aureon-xfke.onrender.com
+          AUREON_SCAN_ENABLED: ${{ vars.AUREON_SCAN_ENABLED }}
+          CRON_SECRET: ${{ secrets.AUREON_CRON_SECRET }}
+        run: node scripts/run-cron-scan.mjs

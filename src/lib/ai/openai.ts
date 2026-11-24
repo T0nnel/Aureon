@@ -7,8 +7,12 @@
 
 import { AIProvider } from './provider'
 
-const NOVA_SERVICE_URL = process.env.NOVA_AI_URL ?? 'http://localhost:8000'
 const NOVA_SECRET = process.env.NOVA_AI_SECRET ?? ''
+
+function getNovaServiceUrl(): string | null {
+  const configuredUrl = process.env.NOVA_AI_URL?.trim()
+  return configuredUrl ? configuredUrl.replace(/\/$/, '') : null
+}
 
 export interface FollowUpContext {
   clientName: string
@@ -34,6 +38,17 @@ export interface GeneratedFollowUp {
   generatedBy?: string
 }
 
+interface NovaResponse {
+  [key: string]: unknown
+  subject?: string
+  body?: string
+  recommended_channel?: string
+  suggested_send_date?: string
+  urgency_level?: string
+  reasoning?: string
+  generated_by?: string
+}
+
 // ─────────────────────────────────────────
 // HTTP helper
 // ─────────────────────────────────────────
@@ -41,8 +56,10 @@ export interface GeneratedFollowUp {
 async function callNovaService(
   endpoint: string,
   payload: Record<string, unknown>
-): Promise<any> {
-  const url = `${NOVA_SERVICE_URL}${endpoint}`
+): Promise<NovaResponse> {
+  const serviceUrl = getNovaServiceUrl()
+  if (!serviceUrl) throw new Error('Optional Nova Python service is not configured')
+  const url = `${serviceUrl}${endpoint}`
   const res = await fetch(url, {
     method: 'POST',
     headers: {
@@ -50,8 +67,8 @@ async function callNovaService(
       'x-nova-secret': NOVA_SECRET,
     },
     body: JSON.stringify(payload),
-    // 10-second timeout via AbortController
-    signal: AbortSignal.timeout(10_000),
+    // Keep a failed optional service from slowing down the in-process fallback.
+    signal: AbortSignal.timeout(3_000),
   })
 
   if (!res.ok) {
@@ -59,7 +76,7 @@ async function callNovaService(
     throw new Error(`Nova service error ${res.status}: ${text}`)
   }
 
-  return res.json()
+  return res.json() as Promise<NovaResponse>
 }
 
 // ─────────────────────────────────────────
@@ -118,6 +135,48 @@ function heuristicFollowUp(ctx: FollowUpContext): GeneratedFollowUp {
 }
 
 // ─────────────────────────────────────────
+// In-process equivalents of the small rule-based Python service endpoints.
+// These keep supported behavior available when no separate Python process runs.
+function heuristicAnalyzeInvoices(invoices: unknown[]) {
+  const records = invoices.filter((invoice): invoice is Record<string, unknown> =>
+    typeof invoice === 'object' && invoice !== null,
+  )
+  const outstandingCents = records.reduce((total, invoice) =>
+    total + (invoice.status === 'paid' ? 0 : Number(invoice.amount) || 0), 0)
+  const overdueCents = records.reduce((total, invoice) =>
+    total + (invoice.status === 'overdue' ? Number(invoice.amount) || 0 : 0), 0)
+  const overdueCount = records.filter((invoice) => invoice.status === 'overdue').length
+  const risk = overdueCents > 500_000 ? 'HIGH' : overdueCents > 100_000 ? 'MEDIUM' : 'LOW'
+
+  return {
+    total_outstanding: outstandingCents / 100,
+    total_overdue: overdueCents / 100,
+    overdue_count: overdueCount,
+    risk_assessment: risk,
+    recommended_actions: ['Review overdue invoices immediately', 'Schedule follow-up calls'],
+    summary: `$${(outstandingCents / 100).toFixed(2)} outstanding with $${(overdueCents / 100).toFixed(2)} overdue across ${overdueCount} account(s).`,
+    generated_by: 'aureon-native-ai',
+  }
+}
+
+function heuristicDailyReport(payload: {
+  organizationName: string
+  totalOutstanding: number
+  overdueCount: number
+  pendingApprovals: number
+  recentActivities: string[]
+}) {
+  const today = new Date().toLocaleDateString('en-US', {
+    weekday: 'long', month: 'long', day: '2-digit', year: 'numeric',
+    timeZone: 'UTC',
+  })
+  return {
+    report: `**Nova Daily Brief — ${today}**\n\n📊 **Financials:** $${payload.totalOutstanding.toFixed(2)} outstanding\n⏳ **Action Required:** ${payload.pendingApprovals} follow-up draft(s) awaiting your approval\n\n*Rule-based summary for ${payload.organizationName}.*`,
+    generated_by: 'aureon-native-ai',
+  }
+}
+
+// ─────────────────────────────────────────
 // Main AI Provider Class
 // ─────────────────────────────────────────
 
@@ -139,12 +198,12 @@ export class NovaAIProvider implements AIProvider {
       })
 
       return {
-        subject: data.subject,
-        body: data.body,
-        recommendedChannel: data.recommended_channel,
-        suggestedSendDate: data.suggested_send_date,
-        urgencyLevel: data.urgency_level,
-        reasoning: data.reasoning,
+        subject: data.subject ?? '',
+        body: data.body ?? '',
+        recommendedChannel: data.recommended_channel ?? 'email',
+        suggestedSendDate: data.suggested_send_date ?? new Date().toISOString().slice(0, 10),
+        urgencyLevel: data.urgency_level ?? 'gentle',
+        reasoning: data.reasoning ?? '',
         generatedBy: data.generated_by,
       }
     } catch (err) {
@@ -153,15 +212,15 @@ export class NovaAIProvider implements AIProvider {
     }
   }
 
-  async analyzeInvoices(invoices: any[], orgName?: string) {
+  async analyzeInvoices(invoices: unknown[], orgName?: string) {
     try {
       return await callNovaService('/analyze-invoices', {
         invoices,
         organization_name: orgName ?? 'Your Agency',
       })
     } catch (err) {
-      console.warn('[Nova] analyze-invoices fallback:', err)
-      return { error: 'Service unavailable', generated_by: 'none' }
+      console.warn('[Nova] analyze-invoices using in-process heuristic fallback:', err)
+      return heuristicAnalyzeInvoices(invoices)
     }
   }
 
@@ -181,11 +240,8 @@ export class NovaAIProvider implements AIProvider {
         recent_activities: payload.recentActivities,
       })
     } catch (err) {
-      console.warn('[Nova] daily-report fallback:', err)
-      return {
-        report: `Nova daily brief unavailable — Python AI service is offline. Start it with: npm run nova:start`,
-        generated_by: 'none',
-      }
+      console.warn('[Nova] daily-report using in-process heuristic fallback:', err)
+      return heuristicDailyReport(payload)
     }
   }
 
@@ -193,7 +249,9 @@ export class NovaAIProvider implements AIProvider {
     return `Nova AI (heuristic): ${prompt.substring(0, 50)}`
   }
 
-  async generateStructuredOutput<T>(prompt: string, schema: any): Promise<T> {
+  async generateStructuredOutput<T>(_prompt: string, _schema: unknown): Promise<T> {
+    void _prompt
+    void _schema
     throw new Error('Use generateInvoiceFollowUp() for structured outputs')
   }
 
@@ -205,7 +263,9 @@ export class NovaAIProvider implements AIProvider {
     return text.substring(0, 200) + (text.length > 200 ? '...' : '')
   }
 
-  async executeAgentTask(agent: any, task: any): Promise<any> {
+  async executeAgentTask(_agent: unknown, _task: unknown): Promise<{ status: string; output: string }> {
+    void _agent
+    void _task
     return { status: 'completed', output: 'Task processed by Nova AI Engine' }
   }
 }

@@ -6,8 +6,6 @@
 const requiredServerVars = [
   'DATABASE_URL',
   'SUPABASE_SERVICE_ROLE_KEY',
-  'NOVA_AI_SECRET',
-  'NOVA_AI_URL',
   'INTEGRATION_ENCRYPTION_KEY',
 ]
 

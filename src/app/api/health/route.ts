@@ -14,24 +14,26 @@ export async function GET() {
     checks.database = 'error'
   }
 
-  // Check Nova AI (optional microservice)
+  // Nova has in-process heuristic equivalents; the Python service is optional.
+  let novaRemote = 'not_configured'
   try {
     const novaUrl = process.env.NOVA_AI_URL
     if (novaUrl) {
       const resp = await fetch(`${novaUrl}/health`, { signal: AbortSignal.timeout(3000) })
-      checks.nova_ai = resp.ok ? 'ok' : 'degraded'
-    } else {
-      checks.nova_ai = 'not_configured'
+      novaRemote = resp.ok ? 'ok' : 'degraded'
     }
   } catch {
-    checks.nova_ai = 'unreachable'
+    novaRemote = 'unreachable'
   }
 
-  const allOk = Object.values(checks).every((v) => v === 'ok' || v === 'not_configured')
+  checks.nova_ai = 'local_heuristics'
+  checks.nova_remote = novaRemote
+  const allOk = checks.database === 'ok'
 
   return NextResponse.json(
     {
       status: allOk ? 'ok' : 'degraded',
+      nova_mode: 'in_process_rule_based_fallback',
       timestamp: new Date().toISOString(),
       version: process.env.npm_package_version || '0.1.0',
       checks,
