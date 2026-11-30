@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { getAuthenticatedUserAndOrg } from '@/utils/auth';
+import { getQuickBooksEnvironment } from '@/lib/integrations/providers/quickbooks';
 
 export async function GET(request: NextRequest) {
   try {
+    getQuickBooksEnvironment();
     const clientId = process.env.QUICKBOOKS_CLIENT_ID;
     const redirectUri = process.env.QUICKBOOKS_REDIRECT_URI;
 

@@ -33,9 +33,15 @@ export async function syncQuickBooksOrganization(organizationId: string) {
         tokenExpiresAt: expiresAt,
         updatedAt: new Date()
       }).where(eq(integrations.id, integration.id));
-    } catch (e) {
-      await db.update(integrations).set({ status: 'expired' }).where(eq(integrations.id, integration.id));
-      throw new Error('Failed to refresh QuickBooks token. Integration expired.');
+    } catch {
+      const message = 'Failed to refresh QuickBooks token. Integration expired.';
+      await db.update(integrations).set({
+        status: 'expired',
+        lastSyncStatus: 'error',
+        lastSyncError: message,
+        updatedAt: new Date()
+      }).where(eq(integrations.id, integration.id));
+      throw new Error(message);
     }
   }
 
@@ -51,7 +57,7 @@ export async function syncQuickBooksOrganization(organizationId: string) {
     // const qbPayments = await qb.getPayments(); // Implement if needed to map partial payments, keeping simple for now
 
     // Update Company Name if available
-    if (companyInfo && companyInfo.CompanyName) {
+    if (typeof companyInfo?.CompanyName === 'string' && companyInfo.CompanyName) {
       await db.update(integrations).set({ externalCompanyName: companyInfo.CompanyName }).where(eq(integrations.id, integration.id));
     }
 
@@ -162,12 +168,13 @@ export async function syncQuickBooksOrganization(organizationId: string) {
       invoicesSynced: updatedInvoicesCount
     };
 
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('QuickBooks sync failed:', error);
+    const message = error instanceof Error ? error.message : 'QuickBooks sync failed';
     await db.update(integrations).set({
-      status: 'connected', // Return to connected state but mark sync error
+      status: 'connected',
       lastSyncStatus: 'error',
-      lastSyncError: error.message,
+      lastSyncError: message,
       updatedAt: new Date()
     }).where(eq(integrations.id, integration.id));
 

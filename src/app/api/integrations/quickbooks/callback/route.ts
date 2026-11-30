@@ -5,6 +5,7 @@ import { integrations } from '@/db/schema';
 import { encryptToken } from '@/lib/integrations/crypto';
 import { eq, and } from 'drizzle-orm';
 import { trackEvent } from '@/lib/analytics';
+import { getQuickBooksEnvironment } from '@/lib/integrations/providers/quickbooks';
 
 export async function GET(request: NextRequest) {
   const appOrigin = getPublicAppOrigin();
@@ -16,7 +17,7 @@ export async function GET(request: NextRequest) {
     const clientId = process.env.QUICKBOOKS_CLIENT_ID;
     const clientSecret = process.env.QUICKBOOKS_CLIENT_SECRET;
     const redirectUri = process.env.QUICKBOOKS_REDIRECT_URI;
-    const environment = process.env.QUICKBOOKS_ENVIRONMENT || 'sandbox';
+    getQuickBooksEnvironment();
 
     if (!clientId || !clientSecret || !redirectUri) {
       return NextResponse.json({ error: 'QuickBooks configuration is missing' }, { status: 500 });
@@ -69,9 +70,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Exchange code for tokens
-    const tokenUrl = environment === 'sandbox'
-      ? 'https://oauth.platform.intuit.com/oauth2/v1/tokens/bearer'
-      : 'https://oauth.platform.intuit.com/oauth2/v1/tokens/bearer';
+    const tokenUrl = 'https://oauth.platform.intuit.com/oauth2/v1/tokens/bearer';
 
     const authHeader = Buffer.from(`${clientId}:${clientSecret}`).toString('base64');
 
@@ -158,7 +157,7 @@ function getPublicAppOrigin(): URL | null {
 }
 
 function redirectToIntegrations(origin: URL, key: 'error' | 'success', value: string): NextResponse {
-  const target = new URL('/dashboard/settings/integrations', origin);
+  const target = new URL('/dashboard/settings', origin);
   target.searchParams.set(key, value);
   return NextResponse.redirect(target);
 }

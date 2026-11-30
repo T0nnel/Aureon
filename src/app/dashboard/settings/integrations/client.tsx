@@ -5,8 +5,14 @@ import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { AlertCircle, CheckCircle2, RefreshCw, Unplug, Lock } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
+import type { integrations } from '@/db/schema';
 
-export default function IntegrationsClient({ orgId, quickbooks, isEnterprise, isPro }: { orgId: string, quickbooks: any, isEnterprise?: boolean, isPro?: boolean }) {
+type QuickBooksIntegrationSummary = Pick<
+  typeof integrations.$inferSelect,
+  'status' | 'lastSyncError' | 'externalCompanyName' | 'externalAccountId' | 'lastSyncedAt'
+>;
+
+export default function IntegrationsClient({ orgId, quickbooks, isEnterprise, isPro }: { orgId: string, quickbooks: QuickBooksIntegrationSummary | null, isEnterprise?: boolean, isPro?: boolean }) {
   const searchParams = useSearchParams();
   const error = searchParams.get('error');
   const success = searchParams.get('success');
@@ -32,8 +38,8 @@ export default function IntegrationsClient({ orgId, quickbooks, isEnterprise, is
       if (!res.ok) throw new Error(data.error || 'Sync failed');
       setSyncMessage(`✓ ${data.invoicesSynced || 0} invoices updated, ${data.clientsSynced || 0} clients updated`);
       window.location.reload(); // Simple reload to refresh data
-    } catch (err: any) {
-      setSyncMessage(`Error: ${err.message}`);
+    } catch (err: unknown) {
+      setSyncMessage(`Error: ${err instanceof Error ? err.message : 'Sync failed'}`);
     } finally {
       setIsSyncing(false);
     }
@@ -59,7 +65,7 @@ export default function IntegrationsClient({ orgId, quickbooks, isEnterprise, is
       {error && (
         <div className="bg-red-50 text-red-900 p-4 rounded-md flex items-center gap-3">
           <AlertCircle className="h-5 w-5 text-red-600" />
-          <span>We couldn't connect your QuickBooks account. ({error})</span>
+          <span>We couldn&apos;t connect your QuickBooks account. ({error})</span>
         </div>
       )}
       
@@ -88,6 +94,11 @@ export default function IntegrationsClient({ orgId, quickbooks, isEnterprise, is
               : `Connect your QuickBooks account to automatically sync invoices and customer payment information.`}
           </CardDescription>
         </CardHeader>
+        {quickbooks?.lastSyncError && (
+          <div className="mx-6 mb-4 text-red-600 bg-red-50 p-3 rounded-md text-sm">
+            Last sync error: {quickbooks.lastSyncError}
+          </div>
+        )}
         <CardContent>
           {!isPro ? (
             <div className="bg-muted/50 border rounded-lg p-6 flex flex-col items-center justify-center text-center space-y-3">
@@ -115,11 +126,6 @@ export default function IntegrationsClient({ orgId, quickbooks, isEnterprise, is
                   {quickbooks.lastSyncedAt ? new Date(quickbooks.lastSyncedAt).toLocaleString() : 'Never'}
                 </span>
               </div>
-              {quickbooks.lastSyncError && (
-                <div className="text-red-600 bg-red-50 p-3 rounded-md mt-2">
-                  Last sync error: {quickbooks.lastSyncError}
-                </div>
-              )}
               {syncMessage && (
                 <div className="text-green-700 bg-green-50 p-3 rounded-md mt-2">
                   {syncMessage}
@@ -132,7 +138,7 @@ export default function IntegrationsClient({ orgId, quickbooks, isEnterprise, is
                 <svg className="w-6 h-6 text-green-600" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
               </div>
               <p className="text-sm text-muted-foreground max-w-sm">
-                Aureon needs read-only access to your QuickBooks account to fetch invoices and clients.
+                This integration requests QuickBooks accounting access, which can allow reading and writing accounting data. Aureon currently syncs customer and invoice records; regular invoice creation remains in Aureon. Review the Intuit consent screen carefully before approving.
               </p>
             </div>
           )}
@@ -157,7 +163,7 @@ export default function IntegrationsClient({ orgId, quickbooks, isEnterprise, is
             </>
           ) : (
             <Button className="w-full sm:w-auto ml-auto" onClick={handleConnect}>
-              Connect QuickBooks
+              {quickbooks?.status === 'expired' ? 'Reconnect QuickBooks' : 'Connect QuickBooks'}
             </Button>
           )}
         </CardFooter>
