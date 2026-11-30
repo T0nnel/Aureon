@@ -62,13 +62,12 @@ export class QuickBooksProvider {
     query?: string,
     method = 'GET',
     body?: unknown,
+    requestId?: string,
   ): Promise<QuickBooksResponse> {
-    let url = `${this.baseUrl}${endpoint}`;
-    if (query) {
-      url += `?query=${encodeURIComponent(query)}&minorversion=69`;
-    } else {
-      url += url.includes('?') ? '&minorversion=69' : '?minorversion=69';
-    }
+    const url = new URL(`${this.baseUrl}${endpoint}`);
+    if (query) url.searchParams.set('query', query);
+    url.searchParams.set('minorversion', '69');
+    if (requestId) url.searchParams.set('requestid', requestId);
 
     const headers = new Headers({
       Accept: 'application/json',
@@ -81,7 +80,7 @@ export class QuickBooksProvider {
       options.body = JSON.stringify(body);
     }
 
-    const response = await fetch(url, options);
+    const response = await fetch(url.toString(), options);
     if (!response.ok) {
       const errorText = await response.text();
       console.error(`QuickBooks API Error (${url}):`, errorText);
@@ -93,8 +92,11 @@ export class QuickBooksProvider {
     return data as QuickBooksResponse;
   }
 
-  async createInvoice(invoiceData: QuickBooksRecord): Promise<QuickBooksInvoice> {
-    const data = await this.request('/invoice', undefined, 'POST', invoiceData);
+  async createInvoice(invoiceData: QuickBooksRecord, requestId: string): Promise<QuickBooksInvoice> {
+    if (!/^[A-Za-z0-9-]{1,50}$/.test(requestId)) {
+      throw new Error('QuickBooks invoice request ID must be 1–50 alphanumeric or hyphen characters.');
+    }
+    const data = await this.request('/invoice', undefined, 'POST', invoiceData, requestId);
     const invoice = data.Invoice;
     if (!isRecord(invoice) || typeof invoice.Id !== 'string') {
       throw new Error('QuickBooks did not return an invoice ID.');

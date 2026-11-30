@@ -237,7 +237,9 @@ async function routeGeneratedInvoice(
   config: typeof recurringInvoices.$inferSelect,
 ): Promise<void> {
   try {
-    const [inv] = await db.select().from(invoices).where(eq(invoices.id, invoiceId)).limit(1)
+    const [inv] = await db.select().from(invoices).where(
+      and(eq(invoices.id, invoiceId), eq(invoices.organizationId, orgId)),
+    ).limit(1)
     if (!inv) return
 
     const integration = await db.query.integrations.findFirst({
@@ -285,15 +287,37 @@ async function routeGeneratedInvoice(
       }
     }
 
-    const qbInvoice = await qb.createInvoice(qbInvoiceData)
-    const invoiceUrl = await qb.getInvoiceLink(qbInvoice.Id)
+    let quickBooksInvoiceId: string
+    if (inv.externalId && inv.externalProvider === 'quickbooks') {
+      // Recover after a prior create succeeded but hosted-link retrieval failed.
+      // Never create another remote invoice when we already persisted its ID.
+      quickBooksInvoiceId = inv.externalId
+    } else {
+      if (inv.externalId || inv.externalProvider) {
+        throw new Error('Invoice is already linked to a different external provider; refusing QuickBooks write.')
+      }
+      const qbInvoice = await qb.createInvoice(qbInvoiceData, inv.id)
+      quickBooksInvoiceId = qbInvoice.Id
+      // Persist the remote identity immediately. If the next API call fails,
+      // retries can retrieve its link instead of creating a second invoice.
+      await db.update(invoices)
+        .set({
+          externalId: quickBooksInvoiceId,
+          externalProvider: 'quickbooks',
+          syncStatus: 'syncing',
+          updatedAt: new Date(),
+        })
+        .where(and(eq(invoices.id, invoiceId), eq(invoices.organizationId, orgId)))
+    }
+
+    const invoiceUrl = await qb.getInvoiceLink(quickBooksInvoiceId)
     if (!isQuickBooksInvoiceLink(invoiceUrl)) {
       throw new Error('QuickBooks did not return a hosted invoice link. Check that online invoice payments are enabled before sending.')
     }
 
     await db.update(invoices)
       .set({
-        externalId: qbInvoice.Id,
+        externalId: quickBooksInvoiceId,
         externalProvider: 'quickbooks',
         status: 'ready_for_review',
         syncStatus: 'synced',

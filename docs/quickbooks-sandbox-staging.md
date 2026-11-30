@@ -18,7 +18,7 @@ Do not treat normal Aureon invoice creation as QuickBooks write-through: `create
 
 ## Code behavior in this branch
 
-The QuickBooks OAuth callback returns to `/dashboard/settings`, which is the actual settings route. Settings copy no longer describes the requested accounting permission as read-only. The provider supports paged customer, invoice, and payment queries. `QUICKBOOKS_ENVIRONMENT` defaults to `sandbox` only when unset and otherwise accepts only `sandbox` or `production`; invalid values fail closed instead of silently choosing the production API host.
+The QuickBooks OAuth callback returns to `/dashboard/settings`, which is the actual settings route. Settings copy no longer describes the requested accounting permission as read-only. The provider supports paged customer, invoice, and payment queries. `QUICKBOOKS_ENVIRONMENT` defaults to `sandbox` only when unset and otherwise accepts only `sandbox` or `production`; invalid values fail closed instead of silently choosing the production API host. Recurring invoice creates use the local invoice UUID as QuickBooks `requestid` and persist the returned QuickBooks invoice ID before fetching the hosted link, so a retry can reuse the known external ID rather than intentionally creating another invoice.
 
 ## Resource and release gates
 

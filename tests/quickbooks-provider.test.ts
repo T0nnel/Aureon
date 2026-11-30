@@ -121,3 +121,32 @@ describe('QuickBooks query pagination', () => {
     expect(query).toContain('SELECT * FROM Invoice STARTPOSITION 1 MAXRESULTS 1000')
   })
 })
+
+describe('QuickBooks invoice create idempotency', () => {
+  it('sends the caller-provided stable request ID with invoice creation', async () => {
+    vi.stubEnv('QUICKBOOKS_ENVIRONMENT', 'sandbox')
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ Invoice: { Id: 'qb-invoice-1' } }),
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    const provider = new QuickBooksProvider('access-token', 'realm-1')
+    const invoice = await provider.createInvoice({ DocNumber: 'INV-1001' }, 'invoice-local-uuid-1')
+
+    expect(invoice.Id).toBe('qb-invoice-1')
+    const requestUrl = new URL(String(fetchMock.mock.calls[0][0]))
+    expect(requestUrl.searchParams.get('requestid')).toBe('invoice-local-uuid-1')
+    expect(fetchMock.mock.calls[0][1]).toMatchObject({ method: 'POST' })
+  })
+
+  it('rejects invalid request IDs before contacting QuickBooks', async () => {
+    vi.stubEnv('QUICKBOOKS_ENVIRONMENT', 'sandbox')
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+
+    const provider = new QuickBooksProvider('access-token', 'realm-1')
+    await expect(provider.createInvoice({}, 'bad request id')).rejects.toThrow(/request ID/)
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+})
