@@ -5,7 +5,6 @@
 
 const requiredServerVars = [
   'DATABASE_URL',
-  'SUPABASE_SERVICE_ROLE_KEY',
   'INTEGRATION_ENCRYPTION_KEY',
 ]
 

@@ -32,7 +32,7 @@ QuickBooks, Resend, Lemon Squeezy billing, Sentry, and a cron scheduler are opti
 2. Fill the required values in `.env.local`:
 
    - `DATABASE_URL`: a Supabase Postgres connection string. Use the project’s pooler URL if direct connections are not available on your network.
-   - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`: find these in your Supabase project API settings. Never expose the service-role key in client code or commit it.
+   - `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`: find these in your Supabase project API settings. The normal app runtime does not use `SUPABASE_SERVICE_ROLE_KEY`; set it only when running the optional `scripts/seed-admin.ts` bootstrap script, and never expose it in client code or commit it.
    - `NOVA_AI_URL` and `NOVA_AI_SECRET`: use `http://localhost:8000` and a newly generated random secret. For the Python service, copy `nova-ai/.env.example` to `nova-ai/.env` and set the same secret as `NOVA_API_SECRET`. The root repository includes `npm run nova:setup` and `npm run nova:start`; see `nova-ai/README.md` for details.
    - `INTEGRATION_ENCRYPTION_KEY`: exactly 32 UTF-8 bytes for encrypting integration tokens. Generate a fresh value instead of reusing the placeholder, for example:
 
