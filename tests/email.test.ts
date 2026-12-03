@@ -22,6 +22,16 @@ describe('sendEmail', () => {
     vi.unstubAllEnvs()
   })
 
+  it('refuses to send when RESEND_FROM_EMAIL is not configured', async () => {
+    vi.stubEnv('RESEND_FROM_EMAIL', '')
+
+    const result = await sendEmail({ to: 'a@b.com', subject: 's', text: 't' })
+
+    expect(result.success).toBe(false)
+    expect(result.error).toMatch(/RESEND_FROM_EMAIL/)
+    expect(sendMock).not.toHaveBeenCalled()
+  })
+
   it('sends via Resend and returns success on acceptance', async () => {
     sendMock.mockResolvedValue({ error: null })
 

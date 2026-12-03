@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
 
   if (!checkoutUrl) {
     console.error(`Checkout URL not configured for plan: ${plan}`)
-    return redirect('/dashboard?error=billing_not_configured')
+    return redirect('/pricing?billing=unavailable')
   }
 
   // Append custom data to the Lemon Squeezy checkout URL

@@ -6,7 +6,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { AlertCircle, CheckCircle2, RefreshCw, Unplug, Lock } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 
-export default function IntegrationsClient({ orgId, quickbooks, isEnterprise, isPro }: { orgId: string, quickbooks: any, isEnterprise?: boolean, isPro?: boolean }) {
+export default function IntegrationsClient({ orgId, quickbooks, isEnterprise, isPro, quickbooksLive = false }: { orgId: string, quickbooks: any, isEnterprise?: boolean, isPro?: boolean, quickbooksLive?: boolean }) {
   const searchParams = useSearchParams();
   const error = searchParams.get('error');
   const success = searchParams.get('success');
@@ -156,9 +156,15 @@ export default function IntegrationsClient({ orgId, quickbooks, isEnterprise, is
               </Button>
             </>
           ) : (
-            <Button className="w-full sm:w-auto ml-auto" onClick={handleConnect}>
-              Connect QuickBooks
-            </Button>
+            quickbooksLive ? (
+              <Button className="w-full sm:w-auto ml-auto" onClick={handleConnect}>
+                Connect QuickBooks
+              </Button>
+            ) : (
+              <p className="ml-auto text-sm text-muted-foreground">
+                QuickBooks connection is coming soon. Use CSV import in the meantime.
+              </p>
+            )
           )}
         </CardFooter>
       </Card>

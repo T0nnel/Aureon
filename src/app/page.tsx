@@ -5,9 +5,10 @@ import { Button } from '@/components/ui/button'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { InvoiceEmailGenerator } from '@/components/landing/invoice-email-generator'
 import { AgencyOperationsCalculator } from '@/components/landing/roi-calculator'
+import { isQuickBooksLive } from '@/lib/launch-flags'
 
-const steps = [
-  { number: '01', title: 'Bring in your receivables', description: 'Connect QuickBooks or upload a spreadsheet. Add a single invoice whenever you need to.' },
+const getSteps = () => [
+  { number: '01', title: 'Bring in your receivables', description: isQuickBooksLive() ? 'Connect QuickBooks or upload a spreadsheet. Add a single invoice whenever you need to.' : 'Upload a spreadsheet or add invoices one at a time. Takes minutes, no integration needed.' },
   { number: '02', title: 'See what needs attention', description: 'Keep upcoming due dates, overdue balances, and client payment patterns in one place.' },
   { number: '03', title: 'Follow up on your terms', description: 'Review a suggested reminder, make it yours, and approve it before anything is sent.' },
 ]
@@ -104,7 +105,7 @@ export default function LandingPage() {
       <section id="how-it-works" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
         <div className="max-w-2xl"><p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">How it works</p><h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">From invoice list to considered follow-up.</h2></div>
         <div className="mt-9 grid gap-7 md:grid-cols-3">
-          {steps.map((step) => <article key={step.number} className="border-t border-border pt-4"><span className="font-mono text-xs text-muted-foreground">{step.number}</span><h3 className="mt-3 text-base font-semibold">{step.title}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{step.description}</p></article>)}
+          {getSteps().map((step) => <article key={step.number} className="border-t border-border pt-4"><span className="font-mono text-xs text-muted-foreground">{step.number}</span><h3 className="mt-3 text-base font-semibold">{step.title}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{step.description}</p></article>)}
         </div>
       </section>
 

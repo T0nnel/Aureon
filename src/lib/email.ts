@@ -26,7 +26,6 @@ export function isDemoMode(): boolean {
 }
 
 export async function sendEmail(args: SendEmailArgs): Promise<SendEmailResult> {
-  const from = process.env.RESEND_FROM_EMAIL || 'Nova from Aureon <nova@aureon.ai>'
 
   if (isDemoMode()) {
     console.log(`[email] DEMO MODE: simulated send to ${args.to} — "${args.subject}"`)
@@ -35,6 +34,15 @@ export async function sendEmail(args: SendEmailArgs): Promise<SendEmailResult> {
 
   if (!process.env.RESEND_API_KEY) {
     return { success: false, error: 'RESEND_API_KEY is not configured' }
+  }
+
+  // Resend only delivers from a domain you have verified. Refuse to guess one.
+  const from = process.env.RESEND_FROM_EMAIL
+  if (!from) {
+    return {
+      success: false,
+      error: 'RESEND_FROM_EMAIL is not configured (use an address on a domain verified in Resend)',
+    }
   }
 
   if (!args.to) {

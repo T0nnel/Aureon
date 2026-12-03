@@ -5,8 +5,17 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { DynamicBackground } from '@/components/landing/dynamic-background'
 import { BackButton } from '@/components/ui/back-button'
 import { getOrganizationId } from '@/utils/auth'
+import { isCheckoutConfigured, isQuickBooksLive, SALES_EMAIL } from '@/lib/launch-flags'
 
-export default async function PricingPage() {
+export default async function PricingPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ billing?: string }>
+}) {
+  const params = (await searchParams) ?? {}
+  const checkoutReady = isCheckoutConfigured()
+  const quickBooksLive = isQuickBooksLive()
+  const upgradeMailto = `mailto:${SALES_EMAIL}?subject=${encodeURIComponent('Aureon Pro upgrade')}`
   const orgId = await getOrganizationId()
   const isLoggedIn = !!orgId
 
@@ -25,6 +34,14 @@ export default async function PricingPage() {
               Experience Aureon&apos;s Starter features. No credit card required.
             </p>
           </div>
+
+          {(params.billing === 'unavailable' || !checkoutReady) && (
+            <div className="max-w-3xl mx-auto mb-10 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-foreground">
+              Online checkout is being switched on. To upgrade to Pro today, email{' '}
+              <a className="font-semibold underline" href={upgradeMailto}>{SALES_EMAIL}</a>{' '}
+              and we will set you up the same day.
+            </div>
+          )}
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto items-stretch">
             {/* Starter Plan (Temporarily hidden until billing is wired up) */}
@@ -107,7 +124,7 @@ export default async function PricingPage() {
                     <span className="font-semibold text-foreground">Everything in Starter, plus:</span>
                   </li>
                   {[
-                    'QuickBooks Integration',
+                    quickBooksLive ? 'QuickBooks Integration' : 'QuickBooks Integration (coming soon)',
                     'Automatic Syncing',
                     'Daily Nova Monitoring',
                     'Automated overdue detection',
@@ -123,9 +140,12 @@ export default async function PricingPage() {
                 </ul>
               </CardContent>
               <CardFooter className="mt-auto">
-                <Link href={isLoggedIn ? '/checkout' : '/login?tab=signup'} className="w-full relative z-10">
+                <Link
+                  href={!checkoutReady ? upgradeMailto : isLoggedIn ? '/checkout' : '/login?tab=signup'}
+                  className="w-full relative z-10"
+                >
                   <Button className="w-full h-11 text-base group/btn hover:scale-[1.02] bg-gradient-to-r from-primary to-primary/80 hover:from-primary hover:to-primary shadow-md hover:shadow-primary/25 transition-all duration-300 border-0">
-                    Start with Pro
+                    {checkoutReady ? 'Start with Pro' : 'Request Pro access'}
                     <ArrowRight className="ml-2 h-4 w-4 group-hover/btn:translate-x-1 transition-transform" />
                   </Button>
                 </Link>

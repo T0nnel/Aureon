@@ -1,0 +1,35 @@
+# Render blueprint. In Render: New > Blueprint > pick this repo.
+# Values marked `sync: false` are prompted for in the dashboard (never committed).
+services:
+  - type: web
+    name: aureon
+    runtime: node
+    plan: starter            # paid instance: free instances sleep and cold-start slowly
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NEXT_PUBLIC_DEMO_MODE
+        value: "false"
+      # --- required ---
+      - { key: DATABASE_URL, sync: false }
+      - { key: NEXT_PUBLIC_SUPABASE_URL, sync: false }
+      - { key: NEXT_PUBLIC_SUPABASE_ANON_KEY, sync: false }
+      - { key: SUPABASE_SERVICE_ROLE_KEY, sync: false }
+      - { key: NEXT_PUBLIC_APP_URL, sync: false }          # your live https URL, set BEFORE first build
+      # Must be EXACTLY 32 characters (Render's generateValue makes 44, which the app rejects).
+      # Generate one with: node -e "console.log(require('crypto').randomBytes(32).toString('base64url').slice(0,32))"
+      - { key: INTEGRATION_ENCRYPTION_KEY, sync: false }
+      - key: CRON_SECRET
+        generateValue: true
+      - { key: NOVA_AI_SECRET, sync: false }
+      # --- billing (Lemon Squeezy) ---
+      - { key: NEXT_PUBLIC_PRO_CHECKOUT_URL, sync: false } # baked in at build time; redeploy after changing
+      - { key: LEMONSQUEEZY_WEBHOOK_SECRET, sync: false }
+      - { key: LEMON_SQUEEZY_VARIANT_PRO, sync: false }
+      # --- email ---
+      - { key: RESEND_API_KEY, sync: false }
+      - { key: RESEND_FROM_EMAIL, sync: false }            # e.g. Aureon <billing@yourdomain.com>, domain verified in Resend

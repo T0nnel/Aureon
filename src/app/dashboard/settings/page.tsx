@@ -4,6 +4,7 @@ import { integrations, invites, organizationMembers, users } from '@/db/schema';
 import { eq, and } from 'drizzle-orm';
 import { getAuthenticatedUserAndOrg } from '@/utils/auth';
 import IntegrationsClient from './integrations/client';
+import { isQuickBooksLive } from '@/lib/launch-flags';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { User, Building2, Mail, Shield, Zap, Settings2, AlertTriangle } from 'lucide-react';
@@ -164,6 +165,7 @@ export default async function SettingsPage() {
           quickbooks={quickbooksIntegration || null} 
           isPro={org?.plan === 'pro' || org?.plan === 'enterprise'}
           isEnterprise={org?.plan === 'enterprise'} 
+          quickbooksLive={isQuickBooksLive()}
         />
       </section>
 

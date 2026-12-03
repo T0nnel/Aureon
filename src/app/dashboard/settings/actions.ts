@@ -7,9 +7,10 @@ import { db } from '@/db'
 import { organizations, invites } from '@/db/schema'
 import { eq, and } from 'drizzle-orm'
 import { randomBytes } from 'crypto'
-import { Resend } from 'resend'
+import { sendEmail } from '@/lib/email'
 
-const resend = new Resend(process.env.RESEND_API_KEY)
+const escapeHtml = (v: string) =>
+  v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
 
 export async function updatePlanAction(plan: 'trial' | 'starter' | 'pro' | 'enterprise' | 'free') {
@@ -78,15 +79,17 @@ export async function inviteTeamMemberAction(email: string, role: 'admin' | 'mem
 
   // Send invite email via Resend
   const inviteUrl = `${APP_URL}/invite?token=${token}`
-  await resend.emails.send({
-    from: process.env.RESEND_FROM_EMAIL || 'Aureon <hello@aureon.ai>',
+  const safeOrgName = escapeHtml(orgName)
+  const safeRole = escapeHtml(role)
+  const sent = await sendEmail({
     to: sanitizedEmail,
     subject: `You've been invited to join ${orgName} on Aureon`,
+    text: `${orgName} has invited you to join their workspace on Aureon as ${role}. Accept: ${inviteUrl} (expires in 7 days).`,
     html: `
       <div style="font-family: sans-serif; max-width: 480px; margin: auto; padding: 32px; background: #0f0f14; color: #e2e2e8; border-radius: 12px;">
         <h1 style="font-size: 24px; font-weight: 700; color: #ffffff; margin-bottom: 8px;">You're invited! 🎉</h1>
         <p style="color: #a1a1aa; font-size: 15px; margin-bottom: 24px;">
-          <strong style="color: #e2e2e8;">${orgName}</strong> has invited you to join their workspace on <strong style="color: #e2e2e8;">Aureon</strong> as a <strong style="color: #e2e2e8; text-transform: capitalize;">${role}</strong>.
+          <strong style="color: #e2e2e8;">${safeOrgName}</strong> has invited you to join their workspace on <strong style="color: #e2e2e8;">Aureon</strong> as a <strong style="color: #e2e2e8; text-transform: capitalize;">${safeRole}</strong>.
         </p>
         <a href="${inviteUrl}" style="display: inline-block; background: #6366f1; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 15px;">
           Accept Invite
@@ -97,6 +100,10 @@ export async function inviteTeamMemberAction(email: string, role: 'admin' | 'mem
       </div>
     `,
   })
+
+  if (!sent.success) {
+    return { success: false, error: `Invite saved but the email could not be sent: ${sent.error}` }
+  }
 
   revalidatePath('/dashboard/settings')
   return { success: true }
