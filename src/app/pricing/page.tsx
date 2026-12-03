@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { CheckCircle2, ArrowRight, Lock } from 'lucide-react'
+import { CheckCircle2, ArrowRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { DynamicBackground } from '@/components/landing/dynamic-background'
@@ -9,8 +9,6 @@ import { getOrganizationId } from '@/utils/auth'
 export default async function PricingPage() {
   const orgId = await getOrganizationId()
   const isLoggedIn = !!orgId
-  const starterCheckoutUrl = process.env.NEXT_PUBLIC_STARTER_CHECKOUT_URL
-  const proCheckoutUrl = process.env.NEXT_PUBLIC_PRO_CHECKOUT_URL
 
   return (
     <div className="min-h-screen bg-background flex flex-col text-foreground selection:bg-primary/20 selection:text-primary relative overflow-hidden">
@@ -24,7 +22,7 @@ export default async function PricingPage() {
               Start with a 14-day free trial.
             </h1>
             <p className="text-xl text-muted-foreground">
-              Experience Aureon's Starter features. No credit card required.
+              Experience Aureon&apos;s Starter features. No credit card required.
             </p>
           </div>
 
@@ -125,7 +123,7 @@ export default async function PricingPage() {
                 </ul>
               </CardContent>
               <CardFooter className="mt-auto">
-                <Link href={proCheckoutUrl ? '/checkout' : '/login'} className="w-full relative z-10">
+                <Link href={isLoggedIn ? '/checkout' : '/login?tab=signup'} className="w-full relative z-10">
                   <Button className="w-full h-11 text-base group/btn hover:scale-[1.02] bg-gradient-to-r from-primary to-primary/80 hover:from-primary hover:to-primary shadow-md hover:shadow-primary/25 transition-all duration-300 border-0">
                     Start with Pro
                     <ArrowRight className="ml-2 h-4 w-4 group-hover/btn:translate-x-1 transition-transform" />
@@ -170,7 +168,7 @@ export default async function PricingPage() {
                 </ul>
               </CardContent>
               <CardFooter className="mt-auto">
-                <Link href="/checkout" className="w-full">
+                <Link href="mailto:aureonservices@outlook.com?subject=Aureon%20Enterprise%20enquiry" className="w-full">
                   <Button variant="outline" className="w-full h-11 text-base hover:scale-[1.02] hover:bg-primary/5 hover:text-primary hover:border-primary/20 transition-all duration-300">
                     Contact Us
                   </Button>

@@ -33,11 +33,11 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: 'Aureon Team' }],
   creator: 'Aureon',
-  metadataBase: new URL('https://aureon.ai'),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://aureon.ai'),
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: 'https://aureon.ai',
+    url: process.env.NEXT_PUBLIC_APP_URL || 'https://aureon.ai',
     title: 'Aureon — Receivables, made more manageable',
     description: 'Know where your money is. Track outstanding invoices, identify payment risks, and take the right action before overdue payments become a bigger problem.',
     siteName: 'Aureon',

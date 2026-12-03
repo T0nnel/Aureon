@@ -1,12 +1,13 @@
 import { MetadataRoute } from 'next'
 
 export default function robots(): MetadataRoute.Robots {
+  const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://aureon.ai').replace(/\/$/, '')
   return {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: ['/dashboard/', '/api/'],
+      disallow: ['/dashboard/', '/api/', '/onboarding', '/invite', '/checkout'],
     },
-    sitemap: 'https://aureon.ai/sitemap.xml',
+    sitemap: `${baseUrl}/sitemap.xml`,
   }
 }

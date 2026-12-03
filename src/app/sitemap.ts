@@ -1,36 +1,26 @@
 import { MetadataRoute } from 'next'
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://aureon.ai'
-  
-  const pSeoRoutes = [
-    '/ai-invoice-follow-up',
-    '/overdue-invoice-automation',
-    '/ai-for-agencies',
-    '/ai-operations-assistant',
-    '/invoice-reminder-software',
+  const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://aureon.ai').replace(/\/$/, '')
+
+  // Only list routes that actually exist (verified against src/app).
+  const routes: Array<{ path: string; priority: number; changeFrequency: 'weekly' | 'monthly' }> = [
+    { path: '', priority: 1.0, changeFrequency: 'weekly' },
+    { path: '/pricing', priority: 0.9, changeFrequency: 'monthly' },
+    { path: '/demo', priority: 0.8, changeFrequency: 'monthly' },
+    { path: '/ai-invoice-follow-up', priority: 0.9, changeFrequency: 'weekly' },
+    { path: '/ai-for-agencies', priority: 0.9, changeFrequency: 'weekly' },
+    { path: '/login', priority: 0.6, changeFrequency: 'monthly' },
+    { path: '/security', priority: 0.5, changeFrequency: 'monthly' },
+    { path: '/privacy', priority: 0.3, changeFrequency: 'monthly' },
+    { path: '/terms', priority: 0.3, changeFrequency: 'monthly' },
   ]
 
-  const routes = [
-    {
-      url: baseUrl,
-      lastModified: new Date(),
-      changeFrequency: 'weekly' as const,
-      priority: 1.0,
-    },
-    {
-      url: `${baseUrl}/login`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly' as const,
-      priority: 0.8,
-    },
-    ...pSeoRoutes.map(path => ({
-      url: `${baseUrl}${path}`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly' as const,
-      priority: 0.9,
-    }))
-  ]
-
-  return routes
+  const lastModified = new Date()
+  return routes.map(({ path, priority, changeFrequency }) => ({
+    url: `${baseUrl}${path}`,
+    lastModified,
+    changeFrequency,
+    priority,
+  }))
 }
