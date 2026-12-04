@@ -3,8 +3,7 @@ import { db } from '@/db'
 import { recurringInvoices, invoices, integrations } from '@/db/schema'
 import { getAuthenticatedUserAndOrg } from '@/utils/auth'
 import { eq, and, inArray } from 'drizzle-orm'
-import { decryptToken } from '@/lib/integrations/crypto'
-import { QuickBooksProvider } from '@/lib/integrations/providers/quickbooks'
+import { withQuickBooks } from '@/lib/integrations/quickbooks-auth'
 
 export async function DELETE(
   _req: Request,
@@ -50,13 +49,11 @@ export async function DELETE(
     })
 
     if (qbIntegration?.accessTokenEncrypted && qbIntegration?.externalAccountId) {
-      const accessToken = decryptToken(qbIntegration.accessTokenEncrypted)
-      const qb = new QuickBooksProvider(accessToken, qbIntegration.externalAccountId)
-
       for (const inv of generatedInvoices) {
         if (inv.externalId && inv.externalProvider === 'quickbooks') {
           try {
-            await qb.deleteInvoice(inv.externalId)
+            const externalId = inv.externalId
+            await withQuickBooks(org.id, (qb) => qb.deleteInvoice(externalId))
           } catch (err: unknown) {
             console.error(`Failed to delete QB invoice ${inv.externalId}:`, err instanceof Error ? err.message : 'Unknown provider error')
             // Non-fatal — continue deleting others

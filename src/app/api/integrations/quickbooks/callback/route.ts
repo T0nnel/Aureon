@@ -5,6 +5,8 @@ import { integrations } from '@/db/schema';
 import { encryptToken } from '@/lib/integrations/crypto';
 import { eq, and } from 'drizzle-orm';
 import { trackEvent } from '@/lib/analytics';
+import { getAuthenticatedUserAndOrg } from '@/utils/auth';
+import { exchangeAuthorizationCode } from '@/lib/integrations/intuit';
 
 export async function GET(request: NextRequest) {
   const appOrigin = getPublicAppOrigin();
@@ -16,7 +18,6 @@ export async function GET(request: NextRequest) {
     const clientId = process.env.QUICKBOOKS_CLIENT_ID;
     const clientSecret = process.env.QUICKBOOKS_CLIENT_SECRET;
     const redirectUri = process.env.QUICKBOOKS_REDIRECT_URI;
-    const environment = process.env.QUICKBOOKS_ENVIRONMENT || 'sandbox';
 
     if (!clientId || !clientSecret || !redirectUri) {
       return NextResponse.json({ error: 'QuickBooks configuration is missing' }, { status: 500 });
@@ -68,34 +69,24 @@ export async function GET(request: NextRequest) {
       return response;
     }
 
-    // Exchange code for tokens
-    const tokenUrl = environment === 'sandbox'
-      ? 'https://oauth.platform.intuit.com/oauth2/v1/tokens/bearer'
-      : 'https://oauth.platform.intuit.com/oauth2/v1/tokens/bearer';
-
-    const authHeader = Buffer.from(`${clientId}:${clientSecret}`).toString('base64');
-
-    const tokenResponse = await fetch(tokenUrl, {
-      method: 'POST',
-      headers: {
-        'Accept': 'application/json',
-        'Content-Type': 'application/x-www-form-urlencoded',
-        'Authorization': `Basic ${authHeader}`
-      },
-      body: new URLSearchParams({
-        grant_type: 'authorization_code',
-        code,
-        redirect_uri: redirectUri
-      })
-    });
-
-    if (!tokenResponse.ok) {
-      const errorData = await tokenResponse.text();
-      console.error('Token exchange failed:', errorData);
-      return redirectToIntegrations(appOrigin, 'error', 'token_exchange_failed');
+    // The signed-in user must belong to the organization named in the state.
+    const authData = await getAuthenticatedUserAndOrg();
+    if (!authData?.user || authData.organizationId !== orgId || !['owner', 'admin'].includes(authData.role || '')) {
+      const response = redirectToIntegrations(appOrigin, 'error', 'unauthorized');
+      response.cookies.delete('qb_oauth_nonce');
+      return response;
     }
 
-    const tokenData = await tokenResponse.json();
+    // Exchange code for tokens (endpoint from Intuit's discovery document).
+    let tokenData;
+    try {
+      tokenData = await exchangeAuthorizationCode(code, redirectUri);
+    } catch (exchangeError) {
+      const response = redirectToIntegrations(appOrigin, 'error', 'token_exchange_failed');
+      response.cookies.delete('qb_oauth_nonce');
+      void exchangeError; // already logged with intuit_tid inside exchangeAuthorizationCode
+      return response;
+    }
     const { access_token, refresh_token, expires_in } = tokenData;
 
     const expiresAt = new Date(Date.now() + expires_in * 1000);
@@ -116,6 +107,8 @@ export async function GET(request: NextRequest) {
         refreshTokenEncrypted: encryptedRefresh,
         tokenExpiresAt: expiresAt,
         status: 'connected',
+        lastSyncStatus: null,
+        lastSyncError: null,
         updatedAt: new Date()
       }).where(eq(integrations.id, existing.id));
     } else {

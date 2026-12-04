@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { isQuickBooksLive, isCheckoutConfigured, isPaystackConfigured, getProPrice, proPriceLabel } from '@/lib/launch-flags'
+import { isQuickBooksLive, isQuickBooksConnectEnabled, isCheckoutConfigured, isPaystackConfigured, getProPrice, proPriceLabel } from '@/lib/launch-flags'
 
 describe('launch flags', () => {
   afterEach(() => vi.unstubAllEnvs())
@@ -48,5 +48,16 @@ describe('launch flags', () => {
     vi.stubEnv('PAYSTACK_PRO_PRICE', '6300')
     expect(getProPrice()).toEqual({ currency: 'KES', major: 6300, subunit: 630000 })
     expect(proPriceLabel()).toBe('KES 6,300')
+  })
+
+  it('sandbox connect is opt-in and needs credentials (for Intuit sandbox testing only)', () => {
+    vi.stubEnv('QUICKBOOKS_ENVIRONMENT', 'sandbox')
+    vi.stubEnv('QUICKBOOKS_CLIENT_ID', 'id')
+    vi.stubEnv('QUICKBOOKS_CLIENT_SECRET', 'secret')
+    vi.stubEnv('QUICKBOOKS_ENABLE_SANDBOX', '')
+    expect(isQuickBooksConnectEnabled()).toBe(false)
+    vi.stubEnv('QUICKBOOKS_ENABLE_SANDBOX', 'true')
+    expect(isQuickBooksConnectEnabled()).toBe(true)
+    expect(isQuickBooksLive()).toBe(false) // marketing stays "coming soon"
   })
 })

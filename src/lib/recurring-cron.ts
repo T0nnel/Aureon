@@ -257,10 +257,7 @@ async function routeGeneratedInvoice(
       .set({ syncStatus: 'syncing', status: 'syncing' })
       .where(eq(invoices.id, invoiceId))
 
-    const { decryptToken } = await import('@/lib/integrations/crypto')
-    const accessToken = decryptToken(integration.accessTokenEncrypted)
-    const { QuickBooksProvider } = await import('@/lib/integrations/providers/quickbooks')
-    const qb = new QuickBooksProvider(accessToken, integration.externalAccountId)
+    const { withQuickBooks } = await import('@/lib/integrations/quickbooks-auth')
 
     const lineItemsRaw = JSON.parse(inv.lineItems || '[]')
 
@@ -285,8 +282,9 @@ async function routeGeneratedInvoice(
       }
     }
 
-    const qbInvoice = await qb.createInvoice(qbInvoiceData)
-    const invoiceUrl = await qb.getInvoiceLink(qbInvoice.Id)
+    // Separate calls: a retry after a 401 must never re-run an already-successful create.
+    const qbInvoice = await withQuickBooks(orgId, (qb) => qb.createInvoice(qbInvoiceData))
+    const invoiceUrl = await withQuickBooks(orgId, (qb) => qb.getInvoiceLink(qbInvoice.Id))
     if (!isQuickBooksInvoiceLink(invoiceUrl)) {
       throw new Error('QuickBooks did not return a hosted invoice link. Check that online invoice payments are enabled before sending.')
     }

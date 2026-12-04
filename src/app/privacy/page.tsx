@@ -30,7 +30,8 @@ export default function PrivacyPage() {
         <CardContent className="text-sm text-muted-foreground space-y-2">
           <p>We use your data solely to provide the Aureon service, including syncing your financial data, generating AI-powered insights through Nova, and sending follow-up communications you explicitly approve.</p>
           <p>We never sell or rent your data to third parties for marketing purposes.</p>
-          <p>We may use aggregated, anonymized data to improve our AI models and product features.</p>
+          <p>Data we receive from QuickBooks is used only to provide the service to your organization. We do not use it to train AI models, we do not sell it, and we do not show it to anyone outside your organization. Our AI providers receive only what is needed to draft a message for you.</p>
+          <p>If you enable Recurring Invoice Automation, Aureon creates invoices in your QuickBooks company on your behalf, and may delete unsent ones if you remove the schedule. Disconnecting QuickBooks revokes our access with Intuit and deletes the stored access tokens.</p>
         </CardContent>
       </Card>
 

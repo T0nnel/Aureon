@@ -153,13 +153,15 @@ async function scanOrganization(orgId: string): Promise<number> {
   let created = 0
 
   // Auto-sync QuickBooks if connected
+  // Poll QuickBooks at most every N minutes (webhooks give real-time updates); keeps API usage low.
   try {
-    await syncQuickBooksOrganization(orgId)
+    const minInterval = Number(process.env.QUICKBOOKS_SYNC_INTERVAL_MINUTES) || 30
+    await syncQuickBooksOrganization(orgId, { minIntervalMinutes: minInterval })
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error)
-    if (message !== 'QuickBooks integration not found or incomplete') {
-      log.error('cron.qb_sync_failed', { orgId }, error)
-    }
+    const expected =
+      error instanceof Error &&
+      ['QuickBooksNotConnectedError', 'QuickBooksReconnectRequiredError'].includes(error.name)
+    if (!expected) log.error('cron.qb_sync_failed', { orgId }, error)
   }
 
   // Process recurring invoices

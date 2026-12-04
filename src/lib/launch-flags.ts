@@ -12,6 +12,20 @@ export function isQuickBooksLive(): boolean {
   )
 }
 
+/**
+ * Whether the Connect button is shown in Settings. Production keys always enable it.
+ * For Intuit's required sandbox test (connect / disconnect / reconnect), set QUICKBOOKS_ENABLE_SANDBOX=true
+ * on a private/test deployment; marketing copy still says "coming soon" until isQuickBooksLive().
+ */
+export function isQuickBooksConnectEnabled(): boolean {
+  if (isQuickBooksLive()) return true
+  return (
+    process.env.QUICKBOOKS_ENABLE_SANDBOX === 'true' &&
+    !!process.env.QUICKBOOKS_CLIENT_ID &&
+    !!process.env.QUICKBOOKS_CLIENT_SECRET
+  )
+}
+
 /** True when Paystack (primary payment provider) is configured. */
 export function isPaystackConfigured(): boolean {
   return !!process.env.PAYSTACK_SECRET_KEY

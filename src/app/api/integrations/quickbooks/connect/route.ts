@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { getAuthenticatedUserAndOrg } from '@/utils/auth';
+import { getIntuitEndpoints } from '@/lib/integrations/intuit';
 
 export async function GET(request: NextRequest) {
   try {
@@ -23,12 +24,18 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized. You do not have access to this workspace.' }, { status: 401 });
     }
 
+    // Only workspace owners/admins may link the company's books.
+    if (!['owner', 'admin'].includes(authData.role || '')) {
+      return NextResponse.json({ error: 'Only a workspace owner or admin can connect QuickBooks.' }, { status: 403 });
+    }
+
     // Generate a cryptographically secure nonce to prevent CSRF
     const nonce = crypto.randomBytes(32).toString('hex');
     const statePayload = JSON.stringify({ orgId, nonce });
     const state = Buffer.from(statePayload).toString('base64');
 
-    const authUrl = 'https://appcenter.intuit.com/connect/oauth2';
+    // Endpoint comes from Intuit's discovery document (with a validated fallback).
+    const authUrl = (await getIntuitEndpoints()).authorization_endpoint;
 
     const scopes = ['com.intuit.quickbooks.accounting'].join(' ');
 

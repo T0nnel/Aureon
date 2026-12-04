@@ -10,6 +10,9 @@ export default function IntegrationsClient({ orgId, quickbooks, isEnterprise, is
   const searchParams = useSearchParams();
   const error = searchParams.get('error');
   const success = searchParams.get('success');
+  const isConnected = quickbooks?.status === 'connected' || quickbooks?.status === 'syncing';
+  const isExpired = quickbooks?.status === 'expired';
+  const supportHref = 'mailto:aureonservices@outlook.com?subject=QuickBooks%20integration%20help';
 
   const [isSyncing, setIsSyncing] = useState(false);
   const [isDisconnecting, setIsDisconnecting] = useState(false);
@@ -76,14 +79,14 @@ export default function IntegrationsClient({ orgId, quickbooks, isEnterprise, is
         <CardHeader>
           <CardTitle className="flex items-center justify-between">
             <span>QuickBooks Online</span>
-            {quickbooks?.status === 'connected' && (
+            {isConnected && (
               <span className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full flex items-center gap-1 font-medium">
                 <CheckCircle2 className="h-3 w-3" /> Connected
               </span>
             )}
           </CardTitle>
           <CardDescription>
-            {quickbooks?.status === 'connected' 
+            {isConnected 
               ? `Automatically sync your invoices and customer data from QuickBooks.`
               : `Connect your QuickBooks account to automatically sync invoices and customer payment information.`}
           </CardDescription>
@@ -99,7 +102,7 @@ export default function IntegrationsClient({ orgId, quickbooks, isEnterprise, is
                 Stop manually importing invoices. Connect QuickBooks and let Aureon automatically sync and monitor your receivables.
               </p>
             </div>
-          ) : quickbooks?.status === 'connected' ? (
+          ) : isConnected ? (
             <div className="space-y-4 text-sm">
               <div className="flex justify-between py-2 border-b">
                 <span className="text-muted-foreground">Company</span>
@@ -117,7 +120,8 @@ export default function IntegrationsClient({ orgId, quickbooks, isEnterprise, is
               </div>
               {quickbooks.lastSyncError && (
                 <div className="text-red-600 bg-red-50 p-3 rounded-md mt-2">
-                  Last sync error: {quickbooks.lastSyncError}
+                  Last sync error: {quickbooks.lastSyncError}{' '}
+                  <a href={supportHref} className="underline font-medium">Contact support</a>
                 </div>
               )}
               {syncMessage && (
@@ -132,17 +136,27 @@ export default function IntegrationsClient({ orgId, quickbooks, isEnterprise, is
                 <svg className="w-6 h-6 text-green-600" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
               </div>
               <p className="text-sm text-muted-foreground max-w-sm">
-                Aureon needs read-only access to your QuickBooks account to fetch invoices and clients.
+                {isExpired
+                  ? 'Your QuickBooks authorization expired or was revoked, so syncing has paused. Reconnect to resume. Your existing Aureon data is safe.'
+                  : 'Aureon reads your customers and invoices from QuickBooks. If you use Recurring Invoice Automation, it also creates those invoices in QuickBooks for you. Aureon does not move money or access bank data.'}
               </p>
+              {isExpired && (
+                <a href={supportHref} className="text-sm underline font-medium">Need help? Contact support</a>
+              )}
             </div>
           )}
         </CardContent>
+        {isPro && (
+          <p className="px-6 pb-3 text-xs text-muted-foreground">
+            Questions about this integration? <a href={supportHref} className="underline">Contact support</a>.
+          </p>
+        )}
         <CardFooter className="flex justify-between bg-muted/50 border-t px-6 py-4">
           {!isPro ? (
             <Button className="w-full sm:w-auto ml-auto" onClick={() => window.location.href = '/pricing'}>
               Upgrade to Pro
             </Button>
-          ) : quickbooks?.status === 'connected' ? (
+          ) : isConnected ? (
             <>
               <Button variant="outline" size="sm" onClick={handleDisconnect} disabled={isDisconnecting || isSyncing} className="text-red-600 hover:text-red-700 hover:bg-red-50">
                 <Unplug className="mr-2 h-4 w-4" /> Disconnect
@@ -158,7 +172,7 @@ export default function IntegrationsClient({ orgId, quickbooks, isEnterprise, is
           ) : (
             quickbooksLive ? (
               <Button className="w-full sm:w-auto ml-auto" onClick={handleConnect}>
-                Connect QuickBooks
+                {isExpired ? 'Reconnect QuickBooks' : 'Connect QuickBooks'}
               </Button>
             ) : (
               <p className="ml-auto text-sm text-muted-foreground">

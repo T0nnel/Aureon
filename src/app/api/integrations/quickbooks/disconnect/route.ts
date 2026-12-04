@@ -3,6 +3,8 @@ import { db } from '@/db';
 import { integrations } from '@/db/schema';
 import { eq, and } from 'drizzle-orm';
 import { getAuthenticatedUserAndOrg } from '@/utils/auth';
+import { decryptToken } from '@/lib/integrations/crypto';
+import { revokeQuickBooksToken } from '@/lib/integrations/intuit';
 
 export async function POST() {
   try {
@@ -18,6 +20,14 @@ export async function POST() {
     });
 
     if (existing) {
+      // Tell Intuit to invalidate the grant (best effort); local tokens are removed either way.
+      if (existing.refreshTokenEncrypted) {
+        try {
+          await revokeQuickBooksToken(decryptToken(existing.refreshTokenEncrypted));
+        } catch {
+          /* undecryptable token: nothing to revoke */
+        }
+      }
       await db.update(integrations).set({
         status: 'disconnected',
         accessTokenEncrypted: null,

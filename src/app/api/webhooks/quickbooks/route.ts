@@ -26,7 +26,12 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const payload = JSON.parse(rawBody)
+    let payload
+    try {
+      payload = JSON.parse(rawBody)
+    } catch {
+      return NextResponse.json({ error: 'Bad JSON' }, { status: 400 })
+    }
     const eventNotifications = payload.eventNotifications || []
 
     // 2. Process each notification (one per realm/company)
@@ -41,6 +46,8 @@ export async function POST(request: NextRequest) {
           eq(integrations.externalAccountId, realmId)
         )
       })
+
+      if (integration && ['disconnected', 'expired'].includes(integration.status)) continue
 
       if (!integration) {
         console.warn(`[QB Webhook] No org found for realmId: ${realmId}`)
