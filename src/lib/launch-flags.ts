@@ -12,9 +12,27 @@ export function isQuickBooksLive(): boolean {
   )
 }
 
-/** True when an online Pro checkout link has been configured. */
+/** True when Paystack (primary payment provider) is configured. */
+export function isPaystackConfigured(): boolean {
+  return !!process.env.PAYSTACK_SECRET_KEY
+}
+
+/** True when any online checkout path is available. */
 export function isCheckoutConfigured(): boolean {
-  return !!process.env.NEXT_PUBLIC_PRO_CHECKOUT_URL
+  return isPaystackConfigured() || !!process.env.NEXT_PUBLIC_PRO_CHECKOUT_URL
+}
+
+/** Pro monthly price. Defaults to USD 49; set PAYSTACK_CURRENCY=KES and PAYSTACK_PRO_PRICE=6300 if USD is not enabled. */
+export function getProPrice(): { currency: string; major: number; subunit: number } {
+  const currency = (process.env.PAYSTACK_CURRENCY || 'USD').toUpperCase()
+  const parsed = Number(process.env.PAYSTACK_PRO_PRICE)
+  const major = Number.isFinite(parsed) && parsed > 0 ? parsed : 49
+  return { currency, major, subunit: Math.round(major * 100) }
+}
+
+export function proPriceLabel(): string {
+  const { currency, major } = getProPrice()
+  return currency === 'USD' ? `$${major}` : `${currency} ${major.toLocaleString('en-US')}`
 }
 
 export const SALES_EMAIL = 'aureonservices@outlook.com'

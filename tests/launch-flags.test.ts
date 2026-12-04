@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { isQuickBooksLive, isCheckoutConfigured } from '@/lib/launch-flags'
+import { isQuickBooksLive, isCheckoutConfigured, isPaystackConfigured, getProPrice, proPriceLabel } from '@/lib/launch-flags'
 
 describe('launch flags', () => {
   afterEach(() => vi.unstubAllEnvs())
@@ -30,5 +30,23 @@ describe('launch flags', () => {
     expect(isCheckoutConfigured()).toBe(false)
     vi.stubEnv('NEXT_PUBLIC_PRO_CHECKOUT_URL', 'https://store.lemonsqueezy.com/checkout/buy/x')
     expect(isCheckoutConfigured()).toBe(true)
+  })
+
+  it('Paystack alone counts as a configured checkout', () => {
+    vi.stubEnv('NEXT_PUBLIC_PRO_CHECKOUT_URL', '')
+    vi.stubEnv('PAYSTACK_SECRET_KEY', 'sk_test_x')
+    expect(isPaystackConfigured()).toBe(true)
+    expect(isCheckoutConfigured()).toBe(true)
+  })
+
+  it('prices default to USD 49 and can be switched to KES', () => {
+    vi.stubEnv('PAYSTACK_CURRENCY', '')
+    vi.stubEnv('PAYSTACK_PRO_PRICE', '')
+    expect(getProPrice()).toEqual({ currency: 'USD', major: 49, subunit: 4900 })
+    expect(proPriceLabel()).toBe('$49')
+    vi.stubEnv('PAYSTACK_CURRENCY', 'kes')
+    vi.stubEnv('PAYSTACK_PRO_PRICE', '6300')
+    expect(getProPrice()).toEqual({ currency: 'KES', major: 6300, subunit: 630000 })
+    expect(proPriceLabel()).toBe('KES 6,300')
   })
 })

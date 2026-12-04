@@ -12,12 +12,14 @@ export function verifyHmacSignature(args: {
   signature: string
   secret: string | undefined
   encoding?: 'hex' | 'base64'
+  /** Defaults to sha256 (Lemon Squeezy, Intuit). Paystack signs with sha512. */
+  algorithm?: 'sha256' | 'sha512'
 }): boolean {
-  const { payload, signature, secret, encoding = 'hex' } = args
+  const { payload, signature, secret, encoding = 'hex', algorithm = 'sha256' } = args
 
   if (!secret || !signature) return false
 
-  const digest = crypto.createHmac('sha256', secret).update(payload).digest(encoding)
+  const digest = crypto.createHmac(algorithm, secret).update(payload).digest(encoding)
 
   const digestBuffer = Buffer.from(digest, 'utf8')
   const signatureBuffer = Buffer.from(signature, 'utf8')

@@ -32,9 +32,9 @@ export function validateEnv() {
 
   // Validate Encryption Key length
   const encKey = process.env.INTEGRATION_ENCRYPTION_KEY
-  if (encKey && Buffer.from(encKey).length !== 32) {
+  if (encKey && encKey.length < 16) {
     throw new Error(
-      '❌ Invalid INTEGRATION_ENCRYPTION_KEY. It must be exactly 32 bytes for AES-256-GCM.'
+      '❌ Invalid INTEGRATION_ENCRYPTION_KEY. Use a random secret of at least 16 characters (32+ recommended).'
     )
   }
 }

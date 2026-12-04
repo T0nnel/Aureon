@@ -1,10 +1,10 @@
-# Render blueprint. In Render: New > Blueprint > pick this repo.
-# Values marked `sync: false` are prompted for in the dashboard (never committed).
+# Render blueprint (optional: you can also just add these env vars to your existing service).
+# Values marked `sync: false` are prompted for in the dashboard and never committed.
 services:
   - type: web
     name: aureon
     runtime: node
-    plan: starter            # paid instance: free instances sleep and cold-start slowly
+    plan: starter            # paid: never sleeps, and SMTP (Gmail) is allowed on paid instances only
     buildCommand: npm ci && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
@@ -14,22 +14,29 @@ services:
         value: "22"
       - key: NEXT_PUBLIC_DEMO_MODE
         value: "false"
-      # --- required ---
+      # --- generated for you by Render (any long random value works) ---
+      - key: INTEGRATION_ENCRYPTION_KEY
+        generateValue: true
+      - key: CRON_SECRET
+        generateValue: true
+      - key: NOVA_AI_SECRET
+        generateValue: true
+      # --- Supabase ---
       - { key: DATABASE_URL, sync: false }
       - { key: NEXT_PUBLIC_SUPABASE_URL, sync: false }
       - { key: NEXT_PUBLIC_SUPABASE_ANON_KEY, sync: false }
       - { key: SUPABASE_SERVICE_ROLE_KEY, sync: false }
-      - { key: NEXT_PUBLIC_APP_URL, sync: false }          # your live https URL, set BEFORE first build
-      # Must be EXACTLY 32 characters (Render's generateValue makes 44, which the app rejects).
-      # Generate one with: node -e "console.log(require('crypto').randomBytes(32).toString('base64url').slice(0,32))"
-      - { key: INTEGRATION_ENCRYPTION_KEY, sync: false }
-      - key: CRON_SECRET
-        generateValue: true
-      - { key: NOVA_AI_SECRET, sync: false }
-      # --- billing (Lemon Squeezy) ---
-      - { key: NEXT_PUBLIC_PRO_CHECKOUT_URL, sync: false } # baked in at build time; redeploy after changing
-      - { key: LEMONSQUEEZY_WEBHOOK_SECRET, sync: false }
-      - { key: LEMON_SQUEEZY_VARIANT_PRO, sync: false }
-      # --- email ---
-      - { key: RESEND_API_KEY, sync: false }
-      - { key: RESEND_FROM_EMAIL, sync: false }            # e.g. Aureon <billing@yourdomain.com>, domain verified in Resend
+      - { key: NEXT_PUBLIC_APP_URL, sync: false }   # your live https URL; set BEFORE the first build
+      # --- Paystack ---
+      - { key: PAYSTACK_SECRET_KEY, sync: false }
+      - key: PAYSTACK_CURRENCY
+        value: USD
+      - key: PAYSTACK_PRO_PRICE
+        value: "49"
+      # --- Email (Gmail SMTP) ---
+      - { key: SMTP_USER, sync: false }
+      - { key: SMTP_PASS, sync: false }             # Google app password
+      - key: SMTP_HOST
+        value: smtp.gmail.com
+      - key: SMTP_PORT
+        value: "465"

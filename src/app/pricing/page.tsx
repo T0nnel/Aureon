@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { DynamicBackground } from '@/components/landing/dynamic-background'
 import { BackButton } from '@/components/ui/back-button'
 import { getOrganizationId } from '@/utils/auth'
-import { isCheckoutConfigured, isQuickBooksLive, SALES_EMAIL } from '@/lib/launch-flags'
+import { isCheckoutConfigured, isQuickBooksLive, proPriceLabel, SALES_EMAIL } from '@/lib/launch-flags'
 
 export default async function PricingPage({
   searchParams,
@@ -35,6 +35,13 @@ export default async function PricingPage({
             </p>
           </div>
 
+          {params.billing === 'error' && (
+            <div className="max-w-3xl mx-auto mb-10 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-foreground">
+              We couldn&apos;t start or confirm your payment. You have not been charged twice. Please try again, or email{' '}
+              <a className="font-semibold underline" href={upgradeMailto}>{SALES_EMAIL}</a>{' '}
+              and we will sort it out right away.
+            </div>
+          )}
           {(params.billing === 'unavailable' || !checkoutReady) && (
             <div className="max-w-3xl mx-auto mb-10 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-foreground">
               Online checkout is being switched on. To upgrade to Pro today, email{' '}
@@ -110,7 +117,7 @@ export default async function PricingPage({
                   </span>
                 </div>
                 <div className="mt-4 flex items-baseline text-5xl font-extrabold">
-                  $49
+                  {proPriceLabel()}
                   <span className="ml-1 text-xl font-medium text-muted-foreground">/month</span>
                 </div>
                 <p className="mt-2 text-sm text-muted-foreground font-medium">

@@ -27,6 +27,7 @@
     "lucide-react": "^1.37.0",
     "next": "^16.4.6",
     "next-themes": "^1.0.0-beta.0",
+    "nodemailer": "^10.6.3",
     "openai": "^7.8.0",
     "papaparse": "^5.7.0",
     "postgres": "^3.4.9",
@@ -42,6 +43,7 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
+    "@types/nodemailer": "^8.0.2",
     "@types/papaparse": "^5.5.2",
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
