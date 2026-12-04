@@ -11,6 +11,14 @@ The old one was pasted into a chat, so treat it as leaked.
 2. Delete the old "Aureon" app password. Create a new one. Copy the 16 letters.
 You will paste the new one in two places below: **Supabase** (step 2) and **Render** (step 4).
 
+## Public legal pages (for Intuit / Paystack / app-store forms)
+Once deployed, these are public (no login). Replace the domain with yours:
+- End-user license agreement URL: `https://aureon-xfke.onrender.com/eula`
+- Privacy policy URL: `https://aureon-xfke.onrender.com/privacy`
+- Terms of service URL: `https://aureon-xfke.onrender.com/terms`
+They only work after you push and Render finishes deploying. Review them once; the refund wording (fees non-refundable,
+cancel any time, keep access to period end) and Kenyan governing law are my defaults. Edit `src/app/eula/page.tsx` if you want different terms.
+
 ## 1. Paystack account (10 min + up to 24h for live activation)
 1. Sign up at https://paystack.com/ke (free). Verify email.
 2. Dashboard top-left: you start in **Test mode**. Settings > API Keys & Webhooks > copy the **Test Secret Key** (`sk_test_...`).

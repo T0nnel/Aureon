@@ -14,6 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '/security', priority: 0.5, changeFrequency: 'monthly' },
     { path: '/privacy', priority: 0.3, changeFrequency: 'monthly' },
     { path: '/terms', priority: 0.3, changeFrequency: 'monthly' },
+    { path: '/eula', priority: 0.3, changeFrequency: 'monthly' },
   ]
 
   const lastModified = new Date()

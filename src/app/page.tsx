@@ -132,7 +132,7 @@ export default function LandingPage() {
     <footer className="border-t border-border bg-background">
       <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-6 text-xs text-muted-foreground sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
         <p>© {new Date().getFullYear()} Aureon. Receivables, made more manageable.</p>
-        <nav aria-label="Legal" className="flex flex-wrap gap-5"><Link href="/privacy" className="hover:text-foreground">Privacy</Link><Link href="/terms" className="hover:text-foreground">Terms</Link><Link href="/security" className="hover:text-foreground">Security</Link><Link href="/ai-invoice-follow-up" className="hover:text-foreground">Invoice reminder tool</Link></nav>
+        <nav aria-label="Legal" className="flex flex-wrap gap-5"><Link href="/privacy" className="hover:text-foreground">Privacy</Link><Link href="/terms" className="hover:text-foreground">Terms</Link><Link href="/eula" className="hover:text-foreground">EULA</Link><Link href="/security" className="hover:text-foreground">Security</Link><Link href="/ai-invoice-follow-up" className="hover:text-foreground">Invoice reminder tool</Link></nav>
       </div>
     </footer>
   </div>

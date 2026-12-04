@@ -11,7 +11,7 @@ export default function PrivacyPage() {
     <div className="max-w-3xl mx-auto py-16 px-4 space-y-8">
       <div>
         <h1 className="text-4xl font-bold tracking-tight mb-2">Privacy Policy</h1>
-        <p className="text-muted-foreground text-sm">Effective date: September 1, 2026</p>
+        <p className="text-muted-foreground text-sm">Last updated: December 4, 2026</p>
       </div>
 
       <Card className="border-border/60">
@@ -19,6 +19,8 @@ export default function PrivacyPage() {
         <CardContent className="text-sm text-muted-foreground space-y-2">
           <p>Aureon collects information you provide directly, including your name, business email address, and organization details when you create an account.</p>
           <p>When you connect third-party services (such as QuickBooks), we collect and securely store the OAuth tokens required to retrieve your financial data on your behalf. We do not store your QuickBooks credentials.</p>
+          <p>We collect information about your clients and invoices (names, email addresses, amounts, due dates) that you add, import, or sync, so that we can provide the service for you.</p>
+          <p>When you subscribe, our payment processor Paystack collects your payment details. We receive confirmation of payment, a customer reference, and subscription status. We do not see or store your full card number.</p>
           <p>We may collect usage data such as page views and feature interactions to improve the product experience.</p>
         </CardContent>
       </Card>
@@ -50,13 +52,22 @@ export default function PrivacyPage() {
       <Card className="border-border/60">
         <CardHeader><CardTitle>5. Third-Party Services</CardTitle></CardHeader>
         <CardContent className="text-sm text-muted-foreground space-y-2">
-          <p>Aureon integrates with the following third-party services: Supabase (database and authentication), Resend (email delivery), Intuit QuickBooks (financial data sync), and OpenAI and Nova AI (AI language models).</p>
+          <p>Aureon uses the following types of service providers: Supabase (database and authentication), Render (application hosting), Paystack (payment processing), Google (Gmail SMTP) and Resend (email delivery), Intuit QuickBooks (financial data sync, when you connect it), and OpenAI and Nova AI (AI language models).</p>
           <p>These providers have their own privacy policies and are responsible for their own data handling practices.</p>
         </CardContent>
       </Card>
 
       <Card className="border-border/60">
-        <CardHeader><CardTitle>6. Contact Us</CardTitle></CardHeader>
+        <CardHeader><CardTitle>6. Your Rights and International Processing</CardTitle></CardHeader>
+        <CardContent className="text-sm text-muted-foreground space-y-2">
+          <p>You can ask us to access, correct, export, or delete your personal data, and to stop processing it where the law allows, including under Kenya&apos;s Data Protection Act, 2019 and other laws that apply to you. Email us and we will respond within a reasonable time.</p>
+          <p>Our providers may process data on servers outside your country. We rely on providers that apply appropriate safeguards. If you add information about your own clients, you confirm you have a lawful basis to share it with us.</p>
+          <p>You can disconnect QuickBooks at any time in Settings, which stops further syncing, and you can revoke access from your Intuit account.</p>
+        </CardContent>
+      </Card>
+
+      <Card className="border-border/60">
+        <CardHeader><CardTitle>7. Contact Us</CardTitle></CardHeader>
         <CardContent className="text-sm text-muted-foreground">
           <p>If you have questions about this policy, please contact us at <a href="mailto:aureonservices@outlook.com" className="text-primary hover:underline">aureonservices@outlook.com</a>.</p>
         </CardContent>
@@ -64,6 +75,8 @@ export default function PrivacyPage() {
 
       <div className="text-xs text-muted-foreground text-center pt-4">
         <Link href="/terms" className="hover:underline">Terms of Service</Link>
+        {' · '}
+        <Link href="/eula" className="hover:underline">EULA</Link>
         {' · '}
         <Link href="/security" className="hover:underline">Security</Link>
         {' · '}

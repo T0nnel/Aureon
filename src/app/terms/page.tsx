@@ -70,6 +70,8 @@ export default function TermsPage() {
       <div className="text-xs text-muted-foreground text-center pt-4">
         <Link href="/privacy" className="hover:underline">Privacy Policy</Link>
         {' · '}
+        <Link href="/eula" className="hover:underline">EULA</Link>
+        {' · '}
         <Link href="/security" className="hover:underline">Security</Link>
         {' · '}
         <Link href="/" className="hover:underline">Home</Link>

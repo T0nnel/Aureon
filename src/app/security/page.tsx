@@ -89,6 +89,8 @@ export default function SecurityPage() {
         {' · '}
         <Link href="/terms" className="hover:underline">Terms of Service</Link>
         {' · '}
+        <Link href="/eula" className="hover:underline">EULA</Link>
+        {' · '}
         <Link href="/" className="hover:underline">Home</Link>
       </div>
     </div>
