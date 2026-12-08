@@ -1,11 +1,14 @@
+import { headers } from 'next/headers'
 import Link from 'next/link'
 import { CheckCircle2, ArrowRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { DynamicBackground } from '@/components/landing/dynamic-background'
 import { BackButton } from '@/components/ui/back-button'
+import { LocalizedProPrice } from '@/components/pricing/localized-pro-price'
 import { getOrganizationId } from '@/utils/auth'
-import { isCheckoutConfigured, isQuickBooksLive, proPriceLabel, SALES_EMAIL } from '@/lib/launch-flags'
+import { detectCountryFromHeaders } from '@/lib/currency'
+import { getProPrice, isCheckoutConfigured, isQuickBooksLive, SALES_EMAIL } from '@/lib/launch-flags'
 
 export default async function PricingPage({
   searchParams,
@@ -18,6 +21,9 @@ export default async function PricingPage({
   const upgradeMailto = `mailto:${SALES_EMAIL}?subject=${encodeURIComponent('Aureon Pro upgrade')}`
   const orgId = await getOrganizationId()
   const isLoggedIn = !!orgId
+  const reqHeaders = await headers()
+  const initialCountry = detectCountryFromHeaders(reqHeaders)
+  const { currency: baseCurrency, major: baseMajor } = getProPrice()
 
   return (
     <div className="min-h-screen bg-background flex flex-col text-foreground selection:bg-primary/20 selection:text-primary relative overflow-hidden">
@@ -116,10 +122,11 @@ export default async function PricingPage({
                     Most Popular
                   </span>
                 </div>
-                <div className="mt-4 flex items-baseline text-5xl font-extrabold">
-                  {proPriceLabel()}
-                  <span className="ml-1 text-xl font-medium text-muted-foreground">/month</span>
-                </div>
+                <LocalizedProPrice
+                  baseCurrency={baseCurrency}
+                  baseMajor={baseMajor}
+                  initialCountry={initialCountry}
+                />
                 <p className="mt-2 text-sm text-muted-foreground font-medium">
                   Connect your financial data and let Aureon continuously monitor what needs attention.
                 </p>
