@@ -21,7 +21,7 @@ export default function QuickBooksDisconnectedPage() {
             <a href="mailto:aureonservices@outlook.com" className="text-primary hover:underline">aureonservices@outlook.com</a>.</p>
           <p>Changed your mind? Sign in and use <strong>Settings &gt; Integrations &gt; Reconnect QuickBooks</strong>.</p>
           <div className="pt-2 flex gap-4">
-            <Link href="/dashboard/settings/integrations" className="text-primary hover:underline">Go to Integrations</Link>
+            <Link href="/dashboard/settings" className="text-primary hover:underline">Go to Integrations</Link>
             <Link href="/privacy" className="hover:underline">Privacy Policy</Link>
           </div>
         </CardContent>

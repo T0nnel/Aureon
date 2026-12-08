@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { getOrganizationId, getAuthenticatedUserAndOrg } from '@/utils/auth'
+import { isAdminEmail } from '@/lib/admin'
 import { requireRole, requireFeature } from '@/utils/permissions'
 import { db } from '@/db'
 import { organizations, invites } from '@/db/schema'
@@ -14,6 +15,10 @@ const escapeHtml = (v: string) =>
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
 
 export async function updatePlanAction(plan: 'trial' | 'starter' | 'pro' | 'enterprise' | 'free') {
+  const authData = await getAuthenticatedUserAndOrg()
+  if (!isAdminEmail(authData?.user?.email)) {
+    throw new Error('Unauthorized: Admin account required.')
+  }
   const { organizationId } = await requireRole(['owner'])
 
   if (process.env.NODE_ENV !== 'development') {

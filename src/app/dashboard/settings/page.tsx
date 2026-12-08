@@ -9,6 +9,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { User, Building2, Mail, Shield, Zap, Settings2, AlertTriangle } from 'lucide-react';
 import { AdminPlanSwitcher } from './admin-plan-switcher';
+import { isAdminEmail } from '@/lib/admin';
 import { TeamMembers } from './team-members';
 import { NovaSettings } from './nova-settings';
 import { DeleteWorkspaceButton } from './delete-workspace-button';
@@ -53,7 +54,7 @@ export default async function SettingsPage() {
         <p className="text-muted-foreground text-sm mt-1">Manage your account, workspace, and integrations.</p>
       </div>
 
-      <AdminPlanSwitcher currentPlan={org?.plan || 'free'} />
+      {isAdminEmail(user.email) && <AdminPlanSwitcher currentPlan={org?.plan || 'free'} />}
 
       {/* Account Section */}
       <section className="space-y-4">

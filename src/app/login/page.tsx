@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ThemeToggle } from '@/components/theme-toggle'
-import { ShieldCheck, ArrowLeft } from 'lucide-react'
+import { ShieldCheck, MailCheck, CheckCircle2 } from 'lucide-react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { DynamicBackground } from '@/components/landing/dynamic-background'
@@ -14,7 +14,7 @@ import { BackButton } from '@/components/ui/back-button'
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ message?: string; tab?: string }>
+  searchParams: Promise<{ message?: string; tab?: string; check_email?: string; email?: string; confirmed?: string }>
 }) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -24,6 +24,9 @@ export default async function LoginPage({
   const params = await searchParams
   const message = params?.message
   const tab = params?.tab ?? 'signin'
+  const checkEmail = params?.check_email === '1'
+  const pendingEmail = params?.email
+  const confirmed = params?.confirmed === '1'
   
   const isSignIn = tab === 'signin'
 
@@ -44,36 +47,27 @@ export default async function LoginPage({
       <div className={`flex w-full flex-col lg:flex-row transition-all duration-700 ease-in-out ${isSignIn ? 'lg:flex-row' : 'lg:flex-row-reverse'}`}>
         
         {/* Quote Section (Left on Sign In, Right on Sign Up) */}
-        <div className="hidden lg:flex flex-1 relative flex-col justify-center px-12 lg:px-24">
+        <div className="hidden lg:flex flex-1 relative flex-col justify-center px-12 lg:px-24 bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 text-slate-50 border-border/30">
           <div className="max-w-xl mx-auto space-y-8 relative z-10">
-            <h2 className="text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.2]">
+            <h2 className="text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.2] text-white">
               Let AI handle the busywork, so you can focus on{' '}
               <span 
-                className="inline-block bg-[length:200%_auto] animate-rainbow bg-clip-text text-transparent"
+                className="inline-block bg-clip-text text-transparent"
                 style={{
-                  backgroundImage: 'linear-gradient(to right, #6366f1, #a855f7, #ec4899, #f97316, #ec4899, #a855f7, #6366f1)'
+                  backgroundImage: 'linear-gradient(to right, #818cf8, #c084fc, #f472b6, #fb923c)'
                 }}
               >
                 growing your business.
               </span>
             </h2>
-            <p className="text-lg text-muted-foreground leading-relaxed">
+            <p className="text-lg text-slate-300 leading-relaxed">
               Aureon monitors your cash flow, identifies payment risks, and automatically drafts intelligent follow-ups for your approval.
             </p>
           </div>
-          <style dangerouslySetInnerHTML={{__html: `
-            @keyframes rainbow {
-              0% { background-position: 0% center; }
-              100% { background-position: -200% center; }
-            }
-            .animate-rainbow {
-              animation: rainbow 6s linear infinite;
-            }
-          `}} />
         </div>
 
         {/* Form Section (Right on Sign In, Left on Sign Up) */}
-        <div className="flex-1 flex flex-col justify-center items-center p-6 lg:p-12 relative z-10 bg-background/60 backdrop-blur-xl border-x border-border/40 shadow-2xl">
+        <div className="flex-1 flex flex-col justify-center items-center p-6 lg:p-12 relative z-10 bg-background border-x border-border/60 shadow-2xl">
           <div className="w-full max-w-sm space-y-8">
             <div className="text-center space-y-2">
               <Image 
@@ -91,6 +85,28 @@ export default async function LoginPage({
                 {isSignIn ? 'Sign in to your Aureon account' : 'Join Aureon and deploy Nova'}
               </p>
             </div>
+
+            {checkEmail && (
+              <div className="p-4 rounded-xl bg-primary/10 border border-primary/30 text-foreground text-xs space-y-1.5 shadow-sm">
+                <div className="flex items-center gap-2 font-semibold text-sm text-primary">
+                  <MailCheck className="h-4 w-4 shrink-0" />
+                  <span>Confirm your email address</span>
+                </div>
+                <p className="text-muted-foreground leading-relaxed">
+                  We sent a confirmation link{pendingEmail ? ` to ${pendingEmail}` : ''}. Click the link in your inbox, then sign in below.
+                </p>
+              </div>
+            )}
+
+            {confirmed && (
+              <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs space-y-1 shadow-sm">
+                <div className="flex items-center gap-2 font-semibold text-sm">
+                  <CheckCircle2 className="h-4 w-4 shrink-0" />
+                  <span>Email confirmed!</span>
+                </div>
+                <p className="opacity-90">Your account is verified. You can sign in below.</p>
+              </div>
+            )}
 
             {message && (
               <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-xs text-center">

@@ -21,6 +21,7 @@ export default async function PricingPage({
   const upgradeMailto = `mailto:${SALES_EMAIL}?subject=${encodeURIComponent('Aureon Pro upgrade')}`
   const orgId = await getOrganizationId()
   const isLoggedIn = !!orgId
+  const starterCheckoutUrl = process.env.NEXT_PUBLIC_STARTER_CHECKOUT_URL
   const reqHeaders = await headers()
   const initialCountry = detectCountryFromHeaders(reqHeaders)
   const { currency: baseCurrency, major: baseMajor } = getProPrice()
@@ -57,17 +58,17 @@ export default async function PricingPage({
           )}
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto items-stretch">
-            {/* Starter Plan (Temporarily hidden until billing is wired up) */}
-            {/*
+            {/* Starter Plan */}
             <Card className="group flex flex-col relative border-border/50 bg-background/50 backdrop-blur-xl h-full lg:mt-6 hover:shadow-xl transition-all duration-500 hover:-translate-y-1 overflow-hidden">
               <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
               <CardHeader>
                 <CardTitle className="text-2xl font-bold">STARTER</CardTitle>
                 <CardDescription>Essential visibility.</CardDescription>
-                <div className="mt-4 flex items-baseline text-5xl font-extrabold">
-                  $19
-                  <span className="ml-1 text-xl font-medium text-muted-foreground">/month</span>
-                </div>
+                <LocalizedProPrice
+                  baseCurrency="USD"
+                  baseMajor={19}
+                  initialCountry={initialCountry}
+                />
                 <p className="mt-2 text-sm text-muted-foreground font-medium">
                   Know where your money is and what needs attention.
                 </p>
@@ -75,6 +76,7 @@ export default async function PricingPage({
               <CardContent className="flex-1">
                 <ul className="space-y-4">
                   {[
+                    quickBooksLive ? 'QuickBooks Online integration only' : 'QuickBooks Online integration only (coming soon)',
                     'Cash flow dashboard',
                     'Client payment health tracking',
                     'Manual invoice tracking',
@@ -95,9 +97,9 @@ export default async function PricingPage({
                   href={
                     isLoggedIn
                       ? (starterCheckoutUrl ? `/checkout?plan=starter` : '/dashboard')
-                      : '/login'
+                      : '/login?tab=signup'
                   }
-                  className="w-full"
+                  className="w-full relative z-10"
                 >
                   <Button variant="outline" className="w-full h-11 text-base hover:scale-[1.02] hover:bg-primary/5 hover:text-primary hover:border-primary/20 transition-all duration-300">
                     {isLoggedIn
@@ -107,7 +109,6 @@ export default async function PricingPage({
                 </Link>
               </CardFooter>
             </Card>
-            */}
 
             {/* Pro Plan */}
             <Card className="group flex flex-col relative border-primary/50 bg-background/50 shadow-lg shadow-primary/10 h-full hover:shadow-2xl hover:shadow-primary/20 transition-all duration-500 hover:-translate-y-2 overflow-hidden">
@@ -138,7 +139,7 @@ export default async function PricingPage({
                     <span className="font-semibold text-foreground">Everything in Starter, plus:</span>
                   </li>
                   {[
-                    quickBooksLive ? 'QuickBooks Integration' : 'QuickBooks Integration (coming soon)',
+                    quickBooksLive ? 'QuickBooks & all other invoicing software' : 'QuickBooks (coming soon) & all other invoicing software',
                     'Automatic Syncing',
                     'Daily Nova Monitoring',
                     'Automated overdue detection',

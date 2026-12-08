@@ -32,10 +32,22 @@ export async function signup(formData: FormData) {
     return redirect('/login?message=Password+must+be+at+least+6+characters')
   }
 
-  const { error } = await supabase.auth.signUp({ email, password })
+  const appUrl = (process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000').replace(/\/$/, '')
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: {
+      emailRedirectTo: `${appUrl}/auth/callback`,
+    },
+  })
 
   if (error) {
-    return redirect(`/login?message=${encodeURIComponent(error.message)}`)
+    return redirect(`/login?tab=signup&message=${encodeURIComponent(error.message)}`)
+  }
+
+  // When email confirmation is enabled, Supabase returns user without a session
+  if (!data.session) {
+    return redirect(`/login?tab=signin&check_email=1&email=${encodeURIComponent(email)}`)
   }
 
   revalidatePath('/', 'layout')

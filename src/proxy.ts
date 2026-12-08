@@ -58,6 +58,12 @@ function isRateLimited(request: NextRequest): boolean {
 }
 
 export async function proxy(request: NextRequest) {
+  if (request.nextUrl.pathname === '/' && request.nextUrl.searchParams.has('code')) {
+    const callbackUrl = request.nextUrl.clone()
+    callbackUrl.pathname = '/auth/callback'
+    return NextResponse.redirect(callbackUrl)
+  }
+
   if (isRateLimited(request)) {
     return new NextResponse(
       JSON.stringify({ error: 'Too Many Requests', message: 'Rate limit exceeded.' }),

@@ -151,7 +151,7 @@ function getPublicAppOrigin(): URL | null {
 }
 
 function redirectToIntegrations(origin: URL, key: 'error' | 'success', value: string): NextResponse {
-  const target = new URL('/dashboard/settings/integrations', origin);
+  const target = new URL('/dashboard/settings', origin);
   target.searchParams.set(key, value);
   return NextResponse.redirect(target);
 }
