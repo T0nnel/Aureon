@@ -99,9 +99,12 @@ export async function signup(formData: FormData) {
         return redirect(`/login?tab=signin&check_email=1&email=${encodeURIComponent(email)}`)
       }
 
-      // If our mailer isn't configured/available, clean up or let user know
-      console.error('[signup] Aureon confirmation email failed:', emailResult.error)
-      return redirect(`/login?tab=signup&message=${encodeURIComponent('Could not send confirmation email. Please try again or contact support.')}`)
+      // If custom SMTP/Resend failed (e.g. Render free tier blocks outbound SMTP),
+      // remove the unconfirmed user created by generateLink and fall back to Supabase's HTTPS mailer.
+      console.warn('[signup] Custom confirmation email failed, falling back to Supabase Auth:', emailResult.error)
+      if (data?.user?.id && !data.user.email_confirmed_at) {
+        await admin.auth.admin.deleteUser(data.user.id).catch(() => {})
+      }
     }
   }
 
