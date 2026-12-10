@@ -75,7 +75,7 @@ export default async function LoginPage({
                 alt="Aureon Logo" 
                 width={455} 
                 height={112} 
-                className="mx-auto h-8 w-auto object-contain mb-4"
+                className="mx-auto h-6 w-auto object-contain mb-4"
               />
               <h1 className="text-2xl font-extrabold tracking-tight">
                 {isSignIn ? 'Welcome back' : 'Create your workspace'}
