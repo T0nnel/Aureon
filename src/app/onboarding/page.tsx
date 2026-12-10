@@ -143,12 +143,9 @@ export default function OnboardingPage() {
           {step === 'import_invoices' && <motion.div key="import_invoices" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}>
             <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-primary">Step 2 of 3</p>
             <h1 className="text-2xl font-semibold tracking-tight">Bring your invoices in</h1>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">Connect QuickBooks or import a CSV. You can also skip this and add your first client later.</p>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">Import a CSV of your current invoices, or skip this and add your first client in the dashboard. QuickBooks sync can be connected in Settings once you activate Starter or Pro.</p>
 
-            <a href={`/api/integrations/quickbooks/connect?orgId=${orgId}`} className="mt-6 flex items-center justify-center rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/85">Connect QuickBooks</a>
-
-            <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />OR IMPORT A CSV<span className="h-px flex-1 bg-border" /></div>
-            <div className="rounded-xl border border-dashed border-border bg-muted/15 p-5">
+            <div className="mt-5 rounded-xl border border-dashed border-border bg-muted/15 p-5">
               <Label htmlFor="csv-upload" className="flex cursor-pointer flex-col items-center gap-2 text-center">
                 <UploadCloud className="h-6 w-6 text-muted-foreground" />
                 <span className="text-sm font-medium">Choose an invoice CSV</span>

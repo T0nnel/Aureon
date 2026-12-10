@@ -5,7 +5,9 @@ import { Button } from '@/components/ui/button'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { InvoiceEmailGenerator } from '@/components/landing/invoice-email-generator'
 import { AgencyOperationsCalculator } from '@/components/landing/roi-calculator'
+import { RequestDemoButton } from '@/components/landing/request-demo-modal'
 import { isQuickBooksLive } from '@/lib/launch-flags'
+import { createClient } from '@/utils/supabase/server'
 
 const getSteps = () => [
   { number: '01', title: 'Bring in your receivables', description: isQuickBooksLive() ? 'Connect QuickBooks or upload a spreadsheet. Add a single invoice whenever you need to.' : 'Upload a spreadsheet or add invoices one at a time. Takes minutes, no integration needed.' },
@@ -51,11 +53,20 @@ function InvoicePreview() {
   </div>
 }
 
-export default function LandingPage() {
+export default async function LandingPage() {
+  let isLoggedIn = false
+  try {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    isLoggedIn = !!user
+  } catch {
+    isLoggedIn = false
+  }
+
   return <div className="min-h-screen bg-background text-foreground selection:bg-primary/15 selection:text-primary">
     <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-sm">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <Link href="/" aria-label="Aureon home"><Image src="/logo.png" alt="Aureon" width={128} height={42} priority className="h-9 w-auto object-contain object-left" /></Link>
+        <Link href="/" aria-label="Aureon home"><Image src="/logo.png" alt="Aureon" width={180} height={58} priority className="h-11 sm:h-12 w-auto object-contain object-left" /></Link>
         <nav aria-label="Main navigation" className="hidden items-center gap-7 text-sm text-muted-foreground md:flex">
           <Link href="#product" className="transition-colors hover:text-foreground">Product</Link>
           <Link href="#how-it-works" className="transition-colors hover:text-foreground">How it works</Link>
@@ -64,9 +75,15 @@ export default function LandingPage() {
         </nav>
         <div className="flex items-center gap-2">
           <ThemeToggle />
-          <Link href="/login?tab=signin" className="hidden sm:inline-flex"><Button variant="ghost" size="sm">Sign in</Button></Link>
-          <Link href="/demo"><Button variant="outline" size="sm" className="hidden sm:inline-flex">Explore demo</Button></Link>
-          <Link href="/login?tab=signup"><Button size="sm">Start free <ArrowRight className="ml-1 h-3.5 w-3.5" /></Button></Link>
+          {isLoggedIn ? (
+            <Link href="/dashboard"><Button size="sm">Dashboard <ArrowRight className="ml-1 h-3.5 w-3.5" /></Button></Link>
+          ) : (
+            <>
+              <Link href="/login?tab=signin" className="hidden sm:inline-flex"><Button variant="ghost" size="sm">Sign in</Button></Link>
+              <RequestDemoButton label="Request demo" variant="outline" size="sm" className="hidden sm:inline-flex" />
+              <Link href="/login?tab=signup"><Button size="sm">Start free <ArrowRight className="ml-1 h-3.5 w-3.5" /></Button></Link>
+            </>
+          )}
         </div>
       </div>
     </header>
@@ -78,8 +95,12 @@ export default function LandingPage() {
           <h1 className="max-w-xl text-4xl font-semibold leading-[1.12] tracking-tight sm:text-5xl lg:text-[3.55rem]">Spend less time chasing invoices.</h1>
           <p className="mt-5 max-w-xl text-base leading-7 text-muted-foreground">Aureon brings your outstanding invoices into one clear view, flags what needs attention, and helps you follow up—without taking the decision out of your hands.</p>
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-            <Link href="/login?tab=signup"><Button size="lg" className="w-full sm:w-auto">Start your 14-day trial <ArrowRight className="ml-2 h-4 w-4" /></Button></Link>
-            <Link href="/demo"><Button size="lg" variant="outline" className="w-full sm:w-auto">View the product demo</Button></Link>
+            {isLoggedIn ? (
+              <Link href="/dashboard"><Button size="lg" className="w-full sm:w-auto">Go to Dashboard <ArrowRight className="ml-2 h-4 w-4" /></Button></Link>
+            ) : (
+              <Link href="/login?tab=signup"><Button size="lg" className="w-full sm:w-auto">Start your 14-day trial <ArrowRight className="ml-2 h-4 w-4" /></Button></Link>
+            )}
+            <RequestDemoButton label="Request a demo" size="lg" variant="outline" className="w-full sm:w-auto" />
           </div>
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground"><span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-emerald-700" />No card required</span><span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-emerald-700" />You approve every email</span></div>
           <div className="mt-10 border-t border-border pt-5">
@@ -124,7 +145,7 @@ export default function LandingPage() {
       <section className="border-t border-border bg-card">
         <div className="mx-auto flex max-w-7xl flex-col gap-5 px-4 py-10 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
           <div><div className="flex items-center gap-2 text-sm font-semibold"><Users className="h-4 w-4 text-primary" />Built for lean service teams</div><p className="mt-1 text-sm text-muted-foreground">Clear receivables, thoughtful follow-up, no black-box sending.</p></div>
-          <Link href="/login?tab=signup"><Button>Set up your workspace <CircleDollarSign className="ml-2 h-4 w-4" /></Button></Link>
+          <Link href={isLoggedIn ? '/dashboard' : '/login?tab=signup'}><Button>{isLoggedIn ? 'Open your dashboard' : 'Set up your workspace'} <CircleDollarSign className="ml-2 h-4 w-4" /></Button></Link>
         </div>
       </section>
     </main>

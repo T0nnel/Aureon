@@ -1,7 +1,7 @@
 import { login, signup } from './actions'
 import { createClient } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
-import { Button } from '@/components/ui/button'
+import { SubmitButton } from '@/components/ui/submit-button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ThemeToggle } from '@/components/theme-toggle'
@@ -141,9 +141,13 @@ export default async function LoginPage({
                 />
               </div>
 
-              <Button type="submit" formAction={isSignIn ? login : signup} className="w-full h-11 font-semibold text-base shadow-lg shadow-primary/20">
+              <SubmitButton
+                formAction={isSignIn ? login : signup}
+                pendingText={isSignIn ? 'Signing in...' : 'Creating account...'}
+                className="w-full h-11 font-semibold text-base shadow-lg shadow-primary/20"
+              >
                 {isSignIn ? 'Sign In' : 'Create Account'}
-              </Button>
+              </SubmitButton>
             </form>
 
             <div className="text-center mt-6">

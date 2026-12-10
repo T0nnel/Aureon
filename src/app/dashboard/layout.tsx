@@ -23,7 +23,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-border bg-card md:flex">
         <div className="flex h-16 shrink-0 items-center border-b border-border px-5">
           <Link href="/dashboard" aria-label="Aureon overview" className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            <Image src="/logo-dashboard.png" alt="Aureon" width={400} height={154} priority className="h-12 w-auto object-contain object-left" />
+            <Image src="/logo-dashboard.png" alt="Aureon" width={280} height={108} priority className="h-8 w-auto object-contain object-left" />
           </Link>
         </div>
         <nav aria-label="Workspace" className="flex-1 overflow-y-auto px-3 py-5">
@@ -55,7 +55,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         </header>
 
         <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center justify-between border-b border-border bg-background/95 px-4 backdrop-blur-sm md:hidden">
-          <Link href="/dashboard" aria-label="Aureon overview"><Image src="/logo-dashboard.png" alt="Aureon" width={400} height={154} priority className="h-9 w-auto object-contain object-left" /></Link>
+          <Link href="/dashboard" aria-label="Aureon overview"><Image src="/logo-dashboard.png" alt="Aureon" width={280} height={108} priority className="h-7 w-auto object-contain object-left" /></Link>
           <div className="flex items-center gap-2"><ThemeToggle /><form action="/auth/signout" method="post"><Button variant="ghost" size="icon" type="submit" aria-label="Sign out"><LogOut className="h-4 w-4" /></Button></form></div>
         </header>
 
