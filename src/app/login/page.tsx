@@ -71,12 +71,11 @@ export default async function LoginPage({
           <div className="w-full max-w-sm space-y-8">
             <div className="text-center space-y-2">
               <Image 
-                src="/logo.png" 
+                src="/aureon-logo.png" 
                 alt="Aureon Logo" 
-                width={160} 
-                height={160} 
-                className="mx-auto object-contain mb-4"
-                style={{ height: 'auto' }}
+                width={455} 
+                height={112} 
+                className="mx-auto h-10 w-auto object-contain mb-4"
               />
               <h1 className="text-2xl font-extrabold tracking-tight">
                 {isSignIn ? 'Welcome back' : 'Create your workspace'}

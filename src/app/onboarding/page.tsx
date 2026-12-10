@@ -105,7 +105,7 @@ export default function OnboardingPage() {
       <BackButton href="/" />
       <section className="w-full max-w-xl rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-9">
         <div className="mb-8 flex items-center justify-between gap-4">
-          <Image src="/logo.png" alt="Aureon" width={128} height={36} className="h-9 w-auto object-contain object-left" />
+          <Image src="/aureon-logo.png" alt="Aureon" width={455} height={112} className="h-8 w-auto object-contain object-left" />
           <div className="flex items-center gap-2" aria-label={`Step ${activeStep + 1} of 3`}>
             {steps.map((label, index) => <div key={label} className="flex items-center gap-2">
               <span className={`h-2 w-2 rounded-full ${index <= activeStep ? 'bg-primary' : 'bg-border'}`} />
