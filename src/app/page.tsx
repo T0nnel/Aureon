@@ -66,7 +66,7 @@ export default async function LandingPage() {
   return <div className="min-h-screen bg-background text-foreground selection:bg-primary/15 selection:text-primary">
     <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-sm">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <Link href="/" aria-label="Aureon home" className="shrink-0"><Image src="/aureon-logo.png" alt="Aureon" width={455} height={112} priority className="h-9 sm:h-10 w-auto object-contain object-left" /></Link>
+        <Link href="/" aria-label="Aureon home" className="shrink-0"><Image src="/aureon-logo.png" alt="Aureon" width={455} height={112} priority className="h-7 sm:h-8 w-auto object-contain object-left" /></Link>
         <nav aria-label="Main navigation" className="hidden items-center gap-7 text-sm text-muted-foreground md:flex">
           <Link href="#product" className="transition-colors hover:text-foreground">Product</Link>
           <Link href="#how-it-works" className="transition-colors hover:text-foreground">How it works</Link>
