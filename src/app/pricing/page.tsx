@@ -1,13 +1,11 @@
-import { headers } from 'next/headers'
 import Link from 'next/link'
 import { CheckCircle2, ArrowRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { DynamicBackground } from '@/components/landing/dynamic-background'
 import { BackButton } from '@/components/ui/back-button'
-import { LocalizedProPrice } from '@/components/pricing/localized-pro-price'
 import { getOrganizationId } from '@/utils/auth'
-import { detectCountryFromHeaders } from '@/lib/currency'
+import { formatCurrency } from '@/lib/currency'
 import { getProPrice, isCheckoutConfigured, isQuickBooksLive, SALES_EMAIL } from '@/lib/launch-flags'
 
 export default async function PricingPage({
@@ -22,8 +20,6 @@ export default async function PricingPage({
   const orgId = await getOrganizationId()
   const isLoggedIn = !!orgId
   const starterCheckoutUrl = process.env.NEXT_PUBLIC_STARTER_CHECKOUT_URL
-  const reqHeaders = await headers()
-  const initialCountry = detectCountryFromHeaders(reqHeaders)
   const { currency: baseCurrency, major: baseMajor } = getProPrice()
 
   return (
@@ -64,11 +60,10 @@ export default async function PricingPage({
               <CardHeader>
                 <CardTitle className="text-2xl font-bold">STARTER</CardTitle>
                 <CardDescription>Essential visibility.</CardDescription>
-                <LocalizedProPrice
-                  baseCurrency="USD"
-                  baseMajor={19}
-                  initialCountry={initialCountry}
-                />
+                <div className="mt-4 flex items-baseline text-5xl font-extrabold">
+                  $19
+                  <span className="ml-1 text-xl font-medium text-muted-foreground">/month</span>
+                </div>
                 <p className="mt-2 text-sm text-muted-foreground font-medium">
                   Know where your money is and what needs attention.
                 </p>
@@ -123,11 +118,17 @@ export default async function PricingPage({
                     Most Popular
                   </span>
                 </div>
-                <LocalizedProPrice
-                  baseCurrency={baseCurrency}
-                  baseMajor={baseMajor}
-                  initialCountry={initialCountry}
-                />
+                <div>
+                  <div className="mt-4 flex items-baseline text-5xl font-extrabold">
+                    $49
+                    <span className="ml-1 text-xl font-medium text-muted-foreground">/month</span>
+                  </div>
+                  {baseCurrency !== 'USD' && (
+                    <p className="mt-1.5 text-xs text-muted-foreground">
+                      Billed as {formatCurrency(baseMajor, baseCurrency)}/mo at checkout
+                    </p>
+                  )}
+                </div>
                 <p className="mt-2 text-sm text-muted-foreground font-medium">
                   Connect your financial data and let Aureon continuously monitor what needs attention.
                 </p>
