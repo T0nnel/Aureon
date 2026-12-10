@@ -7,10 +7,10 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json().catch(() => null)
-    const name = typeof body?.name === 'string' ? body.name.trim() : ''
-    const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : ''
-    const company = typeof body?.company === 'string' ? body.company.trim() : ''
-    const notes = typeof body?.notes === 'string' ? body.notes.trim() : ''
+    const name = typeof body?.name === 'string' ? body.name.trim().replace(/[\r\n]+/g, ' ').slice(0, 120) : ''
+    const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase().slice(0, 254) : ''
+    const company = typeof body?.company === 'string' ? body.company.trim().replace(/[\r\n]+/g, ' ').slice(0, 120) : ''
+    const notes = typeof body?.notes === 'string' ? body.notes.trim().slice(0, 2000) : ''
 
     if (!name || !email || !EMAIL_RE.test(email)) {
       return NextResponse.json(
