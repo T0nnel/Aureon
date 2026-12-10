@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { InvoiceEmailGenerator } from '@/components/landing/invoice-email-generator'
 import { AgencyOperationsCalculator } from '@/components/landing/roi-calculator'
-import { RequestDemoButton } from '@/components/landing/request-demo-modal'
+import { RequestDemoButton, RequestDemoForm } from '@/components/landing/request-demo-modal'
 import { isQuickBooksLive } from '@/lib/launch-flags'
 import { createClient } from '@/utils/supabase/server'
 
@@ -66,21 +66,22 @@ export default async function LandingPage() {
   return <div className="min-h-screen bg-background text-foreground selection:bg-primary/15 selection:text-primary">
     <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-sm">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <Link href="/" aria-label="Aureon home"><Image src="/logo.png" alt="Aureon" width={180} height={58} priority className="h-11 sm:h-12 w-auto object-contain object-left" /></Link>
+        <Link href="/" aria-label="Aureon home" className="shrink-0"><Image src="/logo-dashboard.png" alt="Aureon" width={400} height={154} priority className="h-10 sm:h-11 w-auto object-contain object-left" /></Link>
         <nav aria-label="Main navigation" className="hidden items-center gap-7 text-sm text-muted-foreground md:flex">
           <Link href="#product" className="transition-colors hover:text-foreground">Product</Link>
           <Link href="#how-it-works" className="transition-colors hover:text-foreground">How it works</Link>
           <Link href="#tools" className="transition-colors hover:text-foreground">Free tools</Link>
+          <Link href="#request-demo" className="transition-colors hover:text-foreground">Request demo</Link>
           <Link href="/pricing" className="transition-colors hover:text-foreground">Pricing</Link>
         </nav>
         <div className="flex items-center gap-2">
           <ThemeToggle />
+          <RequestDemoButton label="Request demo" variant="outline" size="sm" className="hidden sm:inline-flex" />
           {isLoggedIn ? (
             <Link href="/dashboard"><Button size="sm">Dashboard <ArrowRight className="ml-1 h-3.5 w-3.5" /></Button></Link>
           ) : (
             <>
               <Link href="/login?tab=signin" className="hidden sm:inline-flex"><Button variant="ghost" size="sm">Sign in</Button></Link>
-              <RequestDemoButton label="Request demo" variant="outline" size="sm" className="hidden sm:inline-flex" />
               <Link href="/login?tab=signup"><Button size="sm">Start free <ArrowRight className="ml-1 h-3.5 w-3.5" /></Button></Link>
             </>
           )}
@@ -140,6 +141,21 @@ export default async function LandingPage() {
       <section id="tools" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
         <div className="max-w-2xl"><p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">Useful, even before you sign up</p><h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Two free tools for the day-to-day.</h2><p className="mt-3 text-sm leading-6 text-muted-foreground">Try a client-friendly invoice reminder or estimate the hours your team spends on collections admin.</p></div>
         <div className="mt-8 grid items-start gap-6 lg:grid-cols-2"><InvoiceEmailGenerator /><AgencyOperationsCalculator /></div>
+      </section>
+
+      <section id="request-demo" className="border-t border-border bg-muted/25">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-start lg:px-8">
+          <div className="space-y-3">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">Request a demo</p>
+            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Want a live walkthrough?</h2>
+            <p className="text-sm leading-6 text-muted-foreground">
+              Send us a quick note and we&apos;ll email you back to schedule a personalized demo tailored to your receivables workflow.
+            </p>
+          </div>
+          <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+            <RequestDemoForm submitLabel="Request demo" />
+          </div>
+        </div>
       </section>
 
       <section className="border-t border-border bg-card">
