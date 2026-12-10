@@ -14,8 +14,10 @@ export default async function AgentsPage() {
   let recentTasks: any[] = []
 
   if (orgId) {
-    agents = await db.select().from(aiAgents).where(eq(aiAgents.organizationId, orgId))
-    recentTasks = await db.select().from(aiTasks).where(eq(aiTasks.organizationId, orgId)).orderBy(desc(aiTasks.createdAt)).limit(10)
+    ;[agents, recentTasks] = await Promise.all([
+      db.select().from(aiAgents).where(eq(aiAgents.organizationId, orgId)),
+      db.select().from(aiTasks).where(eq(aiTasks.organizationId, orgId)).orderBy(desc(aiTasks.createdAt)).limit(10),
+    ])
   }
 
   return (

@@ -14,16 +14,10 @@ export default async function ClientsPage() {
   let orgInvoices: (typeof invoices.$inferSelect)[] = []
 
   if (orgId) {
-    orgClients = await db
-      .select()
-      .from(clients)
-      .where(eq(clients.organizationId, orgId))
-      .orderBy(desc(clients.name))
-
-    orgInvoices = await db
-      .select()
-      .from(invoices)
-      .where(eq(invoices.organizationId, orgId))
+    ;[orgClients, orgInvoices] = await Promise.all([
+      db.select().from(clients).where(eq(clients.organizationId, orgId)).orderBy(desc(clients.name)),
+      db.select().from(invoices).where(eq(invoices.organizationId, orgId)),
+    ])
   }
 
   const typedInvoices: Invoice[] = orgInvoices.map(i => ({

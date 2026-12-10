@@ -41,12 +41,14 @@ export default async function DailyBriefPage() {
     )
   }
 
-  const orgInvoices = await db.select().from(invoices).where(eq(invoices.organizationId, orgId)).orderBy(desc(invoices.dueDate))
-  const orgClients = await db.select().from(clients).where(eq(clients.organizationId, orgId))
-  const orgPromises = await db.select().from(paymentPromises).where(and(
-    eq(paymentPromises.organizationId, orgId),
-    eq(paymentPromises.status, 'waiting')
-  ))
+  const [orgInvoices, orgClients, orgPromises] = await Promise.all([
+    db.select().from(invoices).where(eq(invoices.organizationId, orgId)).orderBy(desc(invoices.dueDate)),
+    db.select().from(clients).where(eq(clients.organizationId, orgId)),
+    db.select().from(paymentPromises).where(and(
+      eq(paymentPromises.organizationId, orgId),
+      eq(paymentPromises.status, 'waiting')
+    )),
+  ])
 
   const now = new Date()
   const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000)

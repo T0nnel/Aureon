@@ -25,41 +25,44 @@ export default async function InvoicesPage() {
   let orgClients: any[] = []
   
   if (orgId) {
-    orgInvoices = await db
-      .select({
-        id: invoices.id,
-        invoiceNumber: invoices.invoiceNumber,
-        amount: invoices.amount,
-        currency: invoices.currency,
-        status: invoices.status,
-        dueDate: invoices.dueDate,
-        issueDate: invoices.issueDate,
-        clientId: invoices.clientId,
-        clientName: clients.name,
-        clientCompany: clients.company,
-        clientEmail: clients.email,
-        paidAt: invoices.paidAt,
-        syncSource: invoices.syncSource,
-        externalProvider: invoices.externalProvider,
-      })
-      .from(invoices)
-      .leftJoin(clients, eq(invoices.clientId, clients.id))
-      .where(eq(invoices.organizationId, orgId))
-      .orderBy(desc(invoices.dueDate))
+    const [fetchedInvoices, fetchedClients, orgPromises] = await Promise.all([
+      db
+        .select({
+          id: invoices.id,
+          invoiceNumber: invoices.invoiceNumber,
+          amount: invoices.amount,
+          currency: invoices.currency,
+          status: invoices.status,
+          dueDate: invoices.dueDate,
+          issueDate: invoices.issueDate,
+          clientId: invoices.clientId,
+          clientName: clients.name,
+          clientCompany: clients.company,
+          clientEmail: clients.email,
+          paidAt: invoices.paidAt,
+          syncSource: invoices.syncSource,
+          externalProvider: invoices.externalProvider,
+        })
+        .from(invoices)
+        .leftJoin(clients, eq(invoices.clientId, clients.id))
+        .where(eq(invoices.organizationId, orgId))
+        .orderBy(desc(invoices.dueDate)),
+      db
+        .select({
+          id: clients.id,
+          name: clients.name,
+          company: clients.company,
+        })
+        .from(clients)
+        .where(eq(clients.organizationId, orgId)),
+      db
+        .select()
+        .from(paymentPromises)
+        .where(eq(paymentPromises.organizationId, orgId)),
+    ])
 
-    orgClients = await db
-      .select({
-        id: clients.id,
-        name: clients.name,
-        company: clients.company,
-      })
-      .from(clients)
-      .where(eq(clients.organizationId, orgId))
-
-    const orgPromises = await db
-      .select()
-      .from(paymentPromises)
-      .where(eq(paymentPromises.organizationId, orgId))
+    orgInvoices = fetchedInvoices
+    orgClients = fetchedClients
 
     // Attach active promise if any (status === 'waiting')
     for (const inv of orgInvoices) {

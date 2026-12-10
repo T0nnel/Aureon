@@ -24,22 +24,22 @@ export default async function SettingsPage() {
   const user = authData.user;
   const org = authData.organization;
 
-  const quickbooksIntegration = await db.query.integrations.findFirst({
-    where: and(eq(integrations.organizationId, orgId), eq(integrations.provider, 'quickbooks'))
-  });
-
-  // Fetch Enterprise data
-  const pendingInvites = org?.plan === 'enterprise'
-    ? await db.select().from(invites).where(and(eq(invites.organizationId, orgId), eq(invites.status, 'pending')))
-    : []
-
-  const members = org?.plan === 'enterprise'
-    ? await db
-        .select({ id: users.id, email: users.email, name: users.name, role: organizationMembers.role })
-        .from(organizationMembers)
-        .innerJoin(users, eq(organizationMembers.userId, users.id))
-        .where(eq(organizationMembers.organizationId, orgId))
-    : []
+  const isEnterprise = org?.plan === 'enterprise'
+  const [quickbooksIntegration, pendingInvites, members] = await Promise.all([
+    db.query.integrations.findFirst({
+      where: and(eq(integrations.organizationId, orgId), eq(integrations.provider, 'quickbooks'))
+    }),
+    isEnterprise
+      ? db.select().from(invites).where(and(eq(invites.organizationId, orgId), eq(invites.status, 'pending')))
+      : Promise.resolve([]),
+    isEnterprise
+      ? db
+          .select({ id: users.id, email: users.email, name: users.name, role: organizationMembers.role })
+          .from(organizationMembers)
+          .innerJoin(users, eq(organizationMembers.userId, users.id))
+          .where(eq(organizationMembers.organizationId, orgId))
+      : Promise.resolve([]),
+  ]);
 
   const joinedDate = new Date(user.created_at || Date.now()).toLocaleDateString('en-US', {
     month: 'long', day: 'numeric', year: 'numeric'

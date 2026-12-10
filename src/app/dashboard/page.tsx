@@ -67,33 +67,30 @@ export default async function DashboardPage() {
   let qbLastSynced: Date | null = null
 
   if (orgId) {
-    orgInvoices = await db.select().from(invoices).where(eq(invoices.organizationId, orgId))
-    orgClients = await db.select().from(clients).where(eq(clients.organizationId, orgId))
-    pendingApprovals = (await db
-      .select()
-      .from(approvalRequests)
-      .where(eq(approvalRequests.organizationId, orgId))
-      .orderBy(desc(approvalRequests.createdAt)))
-      .filter(r => isApprovalPendingAction(r))
+    const [
+      fetchedInvoices,
+      fetchedClients,
+      fetchedApprovals,
+      fetchedActivities,
+      fetchedRecommendations,
+      qbIntegration,
+    ] = await Promise.all([
+      db.select().from(invoices).where(eq(invoices.organizationId, orgId)),
+      db.select().from(clients).where(eq(clients.organizationId, orgId)),
+      db.select().from(approvalRequests).where(eq(approvalRequests.organizationId, orgId)).orderBy(desc(approvalRequests.createdAt)),
+      db.select().from(activities).where(eq(activities.organizationId, orgId)).orderBy(desc(activities.createdAt)).limit(6),
+      db.select().from(recommendations).where(and(eq(recommendations.organizationId, orgId), eq(recommendations.status, 'active'))).orderBy(desc(recommendations.createdAt)).limit(5),
+      db.query.integrations.findFirst({
+        where: and(eq(integrations.organizationId, orgId), eq(integrations.provider, 'quickbooks')),
+      }),
+    ])
 
-    recentActivities = await db
-      .select()
-      .from(activities)
-      .where(eq(activities.organizationId, orgId))
-      .orderBy(desc(activities.createdAt))
-      .limit(6)
+    orgInvoices = fetchedInvoices
+    orgClients = fetchedClients
+    pendingApprovals = fetchedApprovals.filter(r => isApprovalPendingAction(r))
+    recentActivities = fetchedActivities
+    activeRecommendations = fetchedRecommendations
 
-    activeRecommendations = await db
-      .select()
-      .from(recommendations)
-      .where(and(eq(recommendations.organizationId, orgId), eq(recommendations.status, 'active')))
-      .orderBy(desc(recommendations.createdAt))
-      .limit(5)
-      
-    const qbIntegration = await db.query.integrations.findFirst({
-      where: and(eq(integrations.organizationId, orgId), eq(integrations.provider, 'quickbooks'))
-    })
-    
     if (qbIntegration && qbIntegration.status === 'connected') {
       isQbConnected = true
       qbLastSynced = qbIntegration.lastSyncedAt

@@ -57,8 +57,8 @@ export default async function LandingPage() {
   let isLoggedIn = false
   try {
     const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
-    isLoggedIn = !!user
+    const { data: { session } } = await supabase.auth.getSession()
+    isLoggedIn = !!session?.user
   } catch {
     isLoggedIn = false
   }
