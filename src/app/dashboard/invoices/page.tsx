@@ -162,7 +162,7 @@ export default async function InvoicesPage() {
             Live synchronization of invoices across all client accounts.
           </CardDescription>
         </CardHeader>
-        <CardContent className="p-0">
+        <CardContent className="p-0 overflow-x-auto">
           {orgInvoices.length === 0 ? (
             <div className="flex flex-col items-center justify-center p-12 text-center">
               <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center mb-4 text-primary">

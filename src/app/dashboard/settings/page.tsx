@@ -82,15 +82,15 @@ export default async function SettingsPage() {
 
             {/* Details */}
             <div className="divide-y divide-border/40">
-              <div className="flex items-center justify-between px-6 py-3.5 text-sm">
-                <div className="flex items-center gap-2.5 text-muted-foreground">
+              <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 text-sm">
+                <div className="flex items-center gap-2.5 text-muted-foreground shrink-0">
                   <Mail className="h-4 w-4" />
                   <span>Email</span>
                 </div>
-                <span className="font-medium text-foreground">{user.email}</span>
+                <span className="font-medium text-foreground truncate min-w-0">{user.email}</span>
               </div>
-              <div className="flex items-center justify-between px-6 py-3.5 text-sm">
-                <div className="flex items-center gap-2.5 text-muted-foreground">
+              <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 text-sm">
+                <div className="flex items-center gap-2.5 text-muted-foreground shrink-0">
                   <Shield className="h-4 w-4" />
                   <span>Member Since</span>
                 </div>
@@ -110,15 +110,15 @@ export default async function SettingsPage() {
         <Card className="border-border/60 bg-card/50 backdrop-blur-sm">
           <CardContent className="p-0">
             <div className="divide-y divide-border/40">
-              <div className="flex items-center justify-between px-6 py-3.5 text-sm">
-                <div className="flex items-center gap-2.5 text-muted-foreground">
+              <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 text-sm">
+                <div className="flex items-center gap-2.5 text-muted-foreground shrink-0">
                   <Building2 className="h-4 w-4" />
                   <span>Organization Name</span>
                 </div>
-                <span className="font-medium text-foreground">{org?.name || '—'}</span>
+                <span className="font-medium text-foreground truncate min-w-0">{org?.name || '—'}</span>
               </div>
-              <div className="flex items-center justify-between px-6 py-3.5 text-sm">
-                <div className="flex items-center gap-2.5 text-muted-foreground">
+              <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 text-sm">
+                <div className="flex items-center gap-2.5 text-muted-foreground shrink-0">
                   <Settings2 className="h-4 w-4" />
                   <span>Workspace ID</span>
                 </div>

@@ -67,7 +67,7 @@ export default async function LoginPage({
         </div>
 
         {/* Form Section (Right on Sign In, Left on Sign Up) */}
-        <div className="flex-1 flex flex-col justify-center items-center p-6 lg:p-12 relative z-10 bg-background border-x border-border/60 shadow-2xl">
+        <div className="flex-1 flex flex-col justify-center items-center px-6 pt-20 pb-10 lg:p-12 relative z-10 bg-background border-x border-border/60 shadow-2xl">
           <div className="w-full max-w-sm space-y-8">
             <div className="text-center space-y-2">
               <Image 
