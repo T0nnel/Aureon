@@ -12,6 +12,7 @@ import { processRecurringInvoices } from '@/lib/recurring-cron'
 import { runSubscriptionSweep } from '@/lib/billing-sweep'
 import { log } from '@/lib/logger'
 import { pingHeartbeat } from '@/lib/heartbeat'
+import { purgeOldPageViews } from '@/lib/visitor-stats'
 
 /**
  * Scheduled scan: QuickBooks sync → recurring invoice generation →
@@ -50,6 +51,11 @@ async function handleScan(request: NextRequest) {
 
   try {
     log.info('cron.scan_started', { requestId: invocationId, meta: { cursor } })
+
+    // Housekeeping: drop visitor analytics older than the retention window (first batch only).
+    if (cursor === 0) {
+      await purgeOldPageViews().catch((err) => log.warn('cron.page_views_purge_failed', { requestId: invocationId, meta: { error: err instanceof Error ? err.message : String(err) } }))
+    }
 
     // Subscription sweep first: enforcement (past_due / downgrades) must be
     // applied before this batch's invoice generation runs against plan limits.

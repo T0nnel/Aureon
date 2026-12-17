@@ -124,13 +124,13 @@ export function RecurringInvoiceSetup({ clients, hasQuickBooks, orgName }: Recur
   return (
     <div className="max-w-3xl mx-auto">
       {/* Stepper */}
-      <div className="flex items-center mb-8">
+      <div className="flex items-center justify-center sm:justify-start mb-6 sm:mb-8">
         {[1, 2, 3, 4].map(s => (
           <div key={s} className="flex items-center">
             <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${step === s ? 'bg-primary text-primary-foreground' : step > s ? 'bg-primary/20 text-primary' : 'bg-muted text-muted-foreground'}`}>
               {step > s ? <CheckCircle2 className="w-5 h-5" /> : s}
             </div>
-            {s < 4 && <div className={`w-12 h-1 mx-2 rounded-full ${step > s ? 'bg-primary/20' : 'bg-muted'}`} />}
+            {s < 4 && <div className={`w-8 sm:w-12 h-1 mx-1.5 sm:mx-2 rounded-full ${step > s ? 'bg-primary/20' : 'bg-muted'}`} />}
           </div>
         ))}
       </div>
@@ -298,12 +298,12 @@ export function RecurringInvoiceSetup({ clients, hasQuickBooks, orgName }: Recur
                   <div className="flex-1 w-full">
                     <input 
                       type="text" placeholder="Description"
-                      className="w-full p-2 bg-background border border-border rounded-md text-sm shadow-sm focus:ring-2 focus:ring-primary/50 outline-none mb-2"
+                      className="w-full p-2.5 sm:p-2 bg-background border border-border rounded-md text-sm shadow-sm focus:ring-2 focus:ring-primary/50 outline-none mb-2"
                       value={item.description}
                       onChange={e => updateLineItem(index, 'description', e.target.value)}
                     />
                     <div className="flex gap-2">
-                      <div className="w-20">
+                      <div className="w-16 sm:w-20">
                           <input 
                             type="number" placeholder="Qty" min="1"
                             className="w-full p-2 bg-background border border-border rounded-md text-sm shadow-sm focus:ring-2 focus:ring-primary/50 outline-none"
@@ -313,7 +313,7 @@ export function RecurringInvoiceSetup({ clients, hasQuickBooks, orgName }: Recur
                       </div>
                       <div className="flex-1">
                         <div className="relative">
-                          <span className="absolute left-3 top-2.5 text-muted-foreground text-sm">$</span>
+                          <span className="absolute left-3 top-3 sm:top-2.5 text-muted-foreground text-sm">$</span>
                           <input 
                             type="number" placeholder="Unit Price"
                             className="w-full p-2 pl-7 bg-background border border-border rounded-md text-sm shadow-sm focus:ring-2 focus:ring-primary/50 outline-none"
@@ -326,7 +326,7 @@ export function RecurringInvoiceSetup({ clients, hasQuickBooks, orgName }: Recur
                   </div>
                   <button 
                     onClick={() => removeLineItem(index)}
-                    className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-md transition-colors"
+                    className="self-end p-2.5 sm:self-start sm:p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-md transition-colors"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -451,7 +451,7 @@ export function InvoicePreview({ orgName, client, startDate, paymentTerms, lineI
   return (
     <div className="bg-white text-gray-900 rounded-xl border border-gray-200 shadow-lg overflow-hidden font-sans">
       {/* Header */}
-      <div className="px-10 pt-10 pb-6 flex justify-between items-start">
+      <div className="px-4 sm:px-10 pt-6 sm:pt-10 pb-6 flex justify-between items-start gap-3">
         <div>
           <p className="font-bold text-base text-gray-900">{orgName || 'Your Company'}</p>
           <p className="text-xs text-gray-500 mt-1 leading-5">
@@ -464,8 +464,8 @@ export function InvoicePreview({ orgName, client, startDate, paymentTerms, lineI
       </div>
 
       {/* INVOICE label + meta */}
-      <div className="px-10 pb-6">
-        <div className="flex justify-between items-start">
+      <div className="px-4 sm:px-10 pb-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:justify-between sm:items-start">
           <div>
             <p className="text-xs font-semibold text-[#0077cc] uppercase tracking-widest mb-2">INVOICE</p>
             <div className="border-t-2 border-gray-200 pt-2">
@@ -475,8 +475,8 @@ export function InvoicePreview({ orgName, client, startDate, paymentTerms, lineI
               {client?.email && <p className="text-xs text-gray-400">{client.email}</p>}
             </div>
           </div>
-          <div className="text-right">
-            <table className="text-xs text-right">
+          <div className="sm:text-right">
+            <table className="text-xs sm:text-right">
               <tbody>
                 <tr>
                   <td className="text-gray-500 pr-6 py-0.5">INVOICE</td>
@@ -501,33 +501,33 @@ export function InvoicePreview({ orgName, client, startDate, paymentTerms, lineI
       </div>
 
       {/* Line Items Table */}
-      <table className="w-full text-xs">
+      <div className="overflow-x-auto"><table className="w-full min-w-[520px] text-xs">
         <thead>
           <tr className="bg-[#eaf4fb] text-[#0077cc] uppercase tracking-wider">
-            <th className="px-10 py-2.5 text-left font-semibold">Date</th>
+            <th className="px-4 sm:px-10 py-2.5 text-left font-semibold">Date</th>
             <th className="px-4 py-2.5 text-left font-semibold">Description</th>
             <th className="px-4 py-2.5 text-center font-semibold">Qty</th>
             <th className="px-4 py-2.5 text-right font-semibold">Rate</th>
-            <th className="px-10 py-2.5 text-right font-semibold">Amount</th>
+            <th className="px-4 sm:px-10 py-2.5 text-right font-semibold">Amount</th>
           </tr>
         </thead>
         <tbody>
           {lineItems.map((item, i) => (
             <tr key={i} className="border-b border-dashed border-gray-100 last:border-0">
-              <td className="px-10 py-3 text-gray-400">{invoiceDate}</td>
+              <td className="px-4 sm:px-10 py-3 text-gray-400">{invoiceDate}</td>
               <td className="px-4 py-3">
                 <p className="font-medium text-gray-800">{item.description || '—'}</p>
               </td>
               <td className="px-4 py-3 text-center text-gray-700">{item.quantity}</td>
               <td className="px-4 py-3 text-right text-gray-700">{(item.unitPrice / 100).toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
-              <td className="px-10 py-3 text-right text-gray-700">{((item.quantity * item.unitPrice) / 100).toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+              <td className="px-4 sm:px-10 py-3 text-right text-gray-700">{((item.quantity * item.unitPrice) / 100).toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
 
       {/* Balance Due */}
-      <div className="px-10 py-6 flex justify-end">
+      <div className="px-4 sm:px-10 py-6 flex justify-end">
         <div className="text-right">
           <p className="text-xs text-gray-400 uppercase tracking-widest mb-1">Balance Due</p>
           <p className="text-xl font-bold text-gray-900">

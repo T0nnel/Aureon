@@ -69,7 +69,7 @@ export function TeamMembers({ isEnterprise, members, pendingInvites: initialInvi
   return (
     <Card className="border-border/60 bg-card/50 backdrop-blur-sm">
       <CardHeader className="pb-3 border-b border-border/40">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <CardTitle className="text-base font-semibold flex items-center gap-2">
               <Users className="h-4 w-4 text-primary" />
@@ -87,20 +87,20 @@ export function TeamMembers({ isEnterprise, members, pendingInvites: initialInvi
         {/* Invite Form */}
         <div className="space-y-2">
           <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Invite a team member</p>
-          <div className="flex gap-2">
+          <div className="flex flex-col gap-2 sm:flex-row">
             <Input 
               placeholder="colleague@company.com" 
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               onKeyDown={handleKeyDown}
               disabled={isInviting}
-              className="h-9"
+              className="h-10 sm:h-9"
             />
             <select
               value={role}
               onChange={e => setRole(e.target.value as 'admin' | 'member')}
               disabled={isInviting}
-              className="h-9 rounded-md border border-input bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring shrink-0"
+              className="h-10 shrink-0 rounded-md border border-input bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring sm:h-9"
             >
               <option value="member">Member</option>
               <option value="admin">Admin</option>
@@ -108,7 +108,7 @@ export function TeamMembers({ isEnterprise, members, pendingInvites: initialInvi
             <Button 
               onClick={handleInvite} 
               disabled={isInviting || !email}
-              className="h-9 gap-2 shrink-0"
+              className="h-10 shrink-0 gap-2 sm:h-9"
             >
               {isInviting ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserPlus className="h-4 w-4" />}
               Invite
@@ -121,27 +121,27 @@ export function TeamMembers({ isEnterprise, members, pendingInvites: initialInvi
           <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Active members</p>
           <div className="rounded-md border border-border/50 divide-y divide-border/50 overflow-hidden">
             {/* Always show current user as owner */}
-            <div className="p-3 flex items-center justify-between bg-muted/20">
-              <div className="flex items-center gap-3">
+            <div className="p-3 flex items-center justify-between gap-3 bg-muted/20">
+              <div className="flex min-w-0 items-center gap-3">
                 <div className="h-8 w-8 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold text-xs shrink-0">
                   <Crown className="h-4 w-4" />
                 </div>
                 <div>
-                  <p className="text-sm font-medium">{currentUserEmail}</p>
+                  <p className="truncate text-sm font-medium">{currentUserEmail}</p>
                   <p className="text-xs text-muted-foreground">Workspace Owner</p>
                 </div>
               </div>
               <Badge variant="outline" className="text-xs">Owner</Badge>
             </div>
             {members.filter(m => m.email !== currentUserEmail).map(member => (
-              <div key={member.id} className="p-3 flex items-center justify-between">
-                <div className="flex items-center gap-3">
+              <div key={member.id} className="p-3 flex items-center justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
                   <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center font-semibold text-xs shrink-0">
                     {member.email.charAt(0).toUpperCase()}
                   </div>
-                  <div>
-                    <p className="text-sm font-medium">{member.name || member.email}</p>
-                    <p className="text-xs text-muted-foreground">{member.email}</p>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium">{member.name || member.email}</p>
+                    <p className="truncate text-xs text-muted-foreground">{member.email}</p>
                   </div>
                 </div>
                 <Badge variant="outline" className="capitalize text-xs">{member.role}</Badge>
@@ -156,13 +156,13 @@ export function TeamMembers({ isEnterprise, members, pendingInvites: initialInvi
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Pending invites</p>
             <div className="rounded-md border border-border/50 divide-y divide-border/50 overflow-hidden">
               {pendingInvites.map(invite => (
-                <div key={invite.id} className="p-3 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
+                <div key={invite.id} className="p-3 flex items-center justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
                     <div className="h-8 w-8 rounded-full bg-muted/50 border border-dashed border-border flex items-center justify-center text-muted-foreground shrink-0">
                       <Clock className="h-3.5 w-3.5" />
                     </div>
-                    <div>
-                      <p className="text-sm font-medium text-muted-foreground">{invite.email}</p>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-muted-foreground">{invite.email}</p>
                       <p className="text-xs text-muted-foreground">Invite sent · expires in 7 days</p>
                     </div>
                   </div>

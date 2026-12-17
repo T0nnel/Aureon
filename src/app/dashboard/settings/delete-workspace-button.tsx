@@ -47,7 +47,7 @@ export function DeleteWorkspaceButton() {
         type="button"
         variant="destructive"
         onClick={() => setOpen(true)}
-        className="bg-red-500/10 text-red-500 hover:bg-red-500/20 border border-red-500/20"
+        className="w-full bg-red-500/10 text-red-500 hover:bg-red-500/20 border border-red-500/20 sm:w-auto"
       >
         <AlertTriangle className="mr-2 h-4 w-4" />
         Delete Workspace
@@ -58,14 +58,14 @@ export function DeleteWorkspaceButton() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="delete-workspace-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto overscroll-contain bg-black/65 backdrop-blur-sm p-3 sm:items-center sm:p-4"
         >
-          <div className="relative w-full max-w-md rounded-2xl border border-red-500/30 bg-card p-6 shadow-2xl text-foreground">
+          <div className="relative my-auto w-full max-w-md rounded-2xl border border-red-500/30 bg-card p-5 sm:p-6 shadow-2xl text-foreground">
             <button
               type="button"
               onClick={handleClose}
               aria-label="Close"
-              className="absolute right-4 top-4 rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="absolute right-3 top-3 rounded-md p-2 sm:right-4 sm:top-4 sm:p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
             >
               <X className="h-4 w-4" />
             </button>
@@ -104,7 +104,7 @@ export function DeleteWorkspaceButton() {
                 </p>
               )}
 
-              <div className="flex justify-end gap-2 pt-1">
+              <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
                 <Button type="button" variant="ghost" onClick={handleClose} disabled={loading}>
                   Cancel
                 </Button>

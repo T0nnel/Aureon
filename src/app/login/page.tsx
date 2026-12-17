@@ -31,11 +31,11 @@ export default async function LoginPage({
   const isSignIn = tab === 'signin'
 
   return (
-    <div className="relative flex min-h-screen text-foreground bg-background overflow-hidden selection:bg-primary/20 selection:text-primary">
+    <div className="relative flex min-h-dvh text-foreground bg-background overflow-hidden selection:bg-primary/20 selection:text-primary">
       <DynamicBackground />
 
       {/* Top bar */}
-      <div className="absolute top-6 left-6 right-6 z-50 flex items-center justify-between pointer-events-none">
+      <div className="absolute top-[max(0.75rem,env(safe-area-inset-top))] left-3 right-3 sm:top-6 sm:left-6 sm:right-6 z-50 flex items-center justify-between pointer-events-none">
         <div className="pointer-events-auto">
           <BackButton href="/" />
         </div>
@@ -67,7 +67,7 @@ export default async function LoginPage({
         </div>
 
         {/* Form Section (Right on Sign In, Left on Sign Up) */}
-        <div className="flex-1 flex flex-col justify-center items-center px-6 pt-20 pb-10 lg:p-12 relative z-10 bg-background border-x border-border/60 shadow-2xl">
+        <div className="flex-1 flex flex-col justify-center items-center px-5 pb-10 pt-20 sm:p-8 sm:pt-20 lg:p-12 relative z-10 bg-background lg:border-x border-border/60 lg:shadow-2xl">
           <div className="w-full max-w-sm space-y-8">
             <div className="text-center space-y-2">
               <Image 

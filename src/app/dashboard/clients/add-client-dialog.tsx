@@ -41,7 +41,7 @@ export function AddClientDialog() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
-          <Button className="gap-2 shadow-sm font-medium">
+          <Button className="w-full gap-2 shadow-sm font-medium sm:w-auto">
             <PlusCircle className="h-4 w-4" />
             Add Client
           </Button>

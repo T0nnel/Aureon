@@ -237,3 +237,22 @@ export const integrations = pgTable("integrations", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
+
+// First-party, cookieless visitor analytics for the public site.
+// No IP address, user agent or cookie id is stored: `visitorHash` is a daily-rotating
+// HMAC of ip + user agent, so a visitor can be counted within a day but never followed
+// across days or identified. See src/lib/visitor-analytics.ts.
+export const pageViews = pgTable("page_views", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  path: varchar("path", { length: 128 }).notNull(),
+  visitorHash: varchar("visitor_hash", { length: 64 }).notNull(),
+  referrerHost: varchar("referrer_host", { length: 255 }), // host only, never the full URL
+  utmSource: varchar("utm_source", { length: 100 }),
+  country: varchar("country", { length: 2 }),
+  device: varchar("device", { length: 10 }).notNull(), // mobile | tablet | desktop
+  isEntry: boolean("is_entry").default(false).notNull(), // first page of a visit (referrer is only known here)
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => ({
+  createdAtIdx: index("page_views_created_at_idx").on(table.createdAt),
+  pathIdx: index("page_views_path_created_idx").on(table.path, table.createdAt),
+}));

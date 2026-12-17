@@ -19,6 +19,8 @@ services:
         generateValue: true
       - key: CRON_SECRET
         generateValue: true
+      - key: ANALYTICS_SALT
+        generateValue: true
       - key: NOVA_AI_SECRET
         generateValue: true
       # --- Supabase ---

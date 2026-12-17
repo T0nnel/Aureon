@@ -42,13 +42,13 @@ const securityItems = [
 
 export default function SecurityPage() {
   return (
-    <div className="max-w-3xl mx-auto py-16 px-4 space-y-8">
+    <div className="max-w-3xl mx-auto py-10 sm:py-16 px-4 sm:px-6 space-y-6 sm:space-y-8">
       <div>
         <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-semibold rounded-full mb-4 border border-emerald-500/20">
           <ShieldCheck className="h-3.5 w-3.5" />
           Security Overview
         </div>
-        <h1 className="text-4xl font-bold tracking-tight mb-2">Security at Aureon</h1>
+        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-2 break-words">Security at Aureon</h1>
         <p className="text-muted-foreground">
           Aureon is designed with security and data integrity as first-class priorities. This page describes the key technical measures we take to protect your financial data.
         </p>
@@ -84,14 +84,11 @@ export default function SecurityPage() {
         </CardContent>
       </Card>
 
-      <div className="text-xs text-muted-foreground text-center pt-4">
+      <div className="flex flex-wrap justify-center gap-x-3 gap-y-2 text-xs text-muted-foreground pt-4">
         <Link href="/privacy" className="hover:underline">Privacy Policy</Link>
-        {' · '}
-        <Link href="/terms" className="hover:underline">Terms of Service</Link>
-        {' · '}
-        <Link href="/eula" className="hover:underline">EULA</Link>
-        {' · '}
-        <Link href="/" className="hover:underline">Home</Link>
+                <Link href="/terms" className="hover:underline">Terms of Service</Link>
+                <Link href="/eula" className="hover:underline">EULA</Link>
+                <Link href="/" className="hover:underline">Home</Link>
       </div>
     </div>
   )

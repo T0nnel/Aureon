@@ -101,7 +101,7 @@ export default function OnboardingPage() {
   }
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center bg-background px-4 py-12 text-foreground">
+    <main className="relative flex min-h-dvh items-center justify-center bg-background px-4 pb-10 pt-20 sm:py-12 text-foreground">
       <BackButton href="/" />
       <section className="w-full max-w-xl rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-9">
         <div className="mb-8 flex items-center justify-between gap-4">
@@ -119,7 +119,7 @@ export default function OnboardingPage() {
         <AnimatePresence mode="wait">
           {step === 'welcome' && <motion.div key="welcome" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}>
             <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-primary">Get set up</p>
-            <h1 className="text-3xl font-semibold tracking-tight">Know what’s owed. Know what to do.</h1>
+            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Know what’s owed. Know what to do.</h1>
             <p className="mt-3 max-w-lg text-sm leading-6 text-muted-foreground">Set up your workspace, bring in your outstanding invoices, and keep every follow-up under your control.</p>
             <div className="mt-7 rounded-xl border border-border bg-muted/25 p-4">
               <div className="flex items-start gap-3"><div className="rounded-lg bg-background p-2 text-primary"><FileText className="h-4 w-4" /></div><p className="text-sm leading-5 text-muted-foreground"><span className="font-medium text-foreground">Your data stays yours.</span> Aureon prepares recommendations; you decide what gets sent.</p></div>
@@ -133,7 +133,7 @@ export default function OnboardingPage() {
             <p className="mt-2 text-sm text-muted-foreground">This helps us tailor your workspace and follow-up tone.</p>
             <form onSubmit={handleOrgSubmit} className="mt-6 space-y-5">
               <div className="space-y-2"><Label htmlFor="orgName">Business name</Label><Input id="orgName" autoComplete="organization" placeholder="e.g. Northstar Studio" value={orgName} onChange={(event) => setOrgName(event.target.value)} required /></div>
-              <div className="space-y-2"><Label htmlFor="industry">Business type</Label><select id="industry" className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={industry} onChange={(event) => setIndustry(event.target.value)} required>
+              <div className="space-y-2"><Label htmlFor="industry">Business type</Label><select id="industry" className="h-11 w-full rounded-lg border border-input bg-background px-3 text-base sm:h-10 sm:text-sm" value={industry} onChange={(event) => setIndustry(event.target.value)} required>
                 <option value="">Choose a type</option><option value="agency">Agency / Consulting</option><option value="freelance">Freelance</option><option value="saas">SaaS / Software</option><option value="other">Other</option>
               </select></div>
               <Button type="submit" className="w-full" disabled={loading}>{loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Continue</Button>
@@ -145,12 +145,12 @@ export default function OnboardingPage() {
             <h1 className="text-2xl font-semibold tracking-tight">Bring your invoices in</h1>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">Import a CSV of your current invoices, or skip this and add your first client in the dashboard. QuickBooks sync can be connected in Settings once you activate Starter or Pro.</p>
 
-            <div className="mt-5 rounded-xl border border-dashed border-border bg-muted/15 p-5">
+            <div className="mt-5 rounded-xl border border-dashed border-border bg-muted/15 p-4 sm:p-5">
               <Label htmlFor="csv-upload" className="flex cursor-pointer flex-col items-center gap-2 text-center">
                 <UploadCloud className="h-6 w-6 text-muted-foreground" />
                 <span className="text-sm font-medium">Choose an invoice CSV</span>
                 <span className="text-xs text-muted-foreground">Up to 1 MB · Invoice Number, Client Name, Amount, Issue Date, Due Date</span>
-                <Input id="csv-upload" type="file" accept=".csv,text/csv" className="mt-2 max-w-xs" onChange={handleFileUpload} />
+                <Input id="csv-upload" type="file" accept=".csv,text/csv" className="mt-2 h-auto max-w-full py-2 sm:max-w-xs" onChange={handleFileUpload} />
               </Label>
             </div>
 

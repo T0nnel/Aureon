@@ -51,12 +51,12 @@ export default async function RecurringInvoiceDetail({ params }: { params: Promi
         </Link>
         
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div className="flex items-center gap-4">
-            <div className={`p-3 rounded-xl ${config.status === 'paused' ? 'bg-muted text-muted-foreground' : 'bg-primary/10 text-primary'}`}>
+          <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+            <div className={`shrink-0 p-3 rounded-xl ${config.status === 'paused' ? 'bg-muted text-muted-foreground' : 'bg-primary/10 text-primary'}`}>
               <Repeat className="w-6 h-6" />
             </div>
             <div>
-              <h1 className="text-2xl font-semibold tracking-tight">{config.title}</h1>
+              <h1 className="break-words text-xl font-semibold tracking-tight sm:text-2xl">{config.title}</h1>
               <p className="text-muted-foreground mt-1 text-sm">
                 For {client?.name} {client?.company ? `(${client.company})` : ''}
               </p>
@@ -67,7 +67,7 @@ export default async function RecurringInvoiceDetail({ params }: { params: Promi
         </div>
       </div>
       
-      <div className="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="mt-6 sm:mt-8 grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
         {/* Left: Invoice preview + schedule info */}
         <div className="lg:col-span-2 space-y-8">
           {/* Invoice Document Preview */}
@@ -84,9 +84,9 @@ export default async function RecurringInvoiceDetail({ params }: { params: Promi
           </div>
 
           {/* Schedule Info */}
-          <div className="p-6 bg-card border border-border rounded-xl shadow-sm">
+          <div className="p-4 sm:p-6 bg-card border border-border rounded-xl shadow-sm">
             <h2 className="text-lg font-medium mb-4">Schedule Details</h2>
-            <div className="grid grid-cols-2 gap-6 text-sm">
+            <div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 sm:gap-6 text-sm">
               <div>
                 <span className="block text-muted-foreground mb-1">Schedule</span>
                 <span className="font-medium capitalize">{config.scheduleType}</span>
@@ -109,7 +109,7 @@ export default async function RecurringInvoiceDetail({ params }: { params: Promi
         
         {/* Right: History */}
         <div>
-          <div className="p-6 bg-card border border-border rounded-xl shadow-sm">
+          <div className="p-4 sm:p-6 bg-card border border-border rounded-xl shadow-sm">
             <h2 className="text-lg font-medium mb-4 flex items-center gap-2">
               <Clock className="w-5 h-5 text-muted-foreground" />
               History

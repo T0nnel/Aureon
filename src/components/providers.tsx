@@ -12,7 +12,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       disableTransitionOnChange
     >
       {children}
-      <Toaster position="bottom-right" />
+      <Toaster position="bottom-right" mobileOffset={{ bottom: 84, left: 12, right: 12 }} />
     </ThemeProvider>
   )
 }

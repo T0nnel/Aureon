@@ -31,9 +31,22 @@ export default async function ClientsPage() {
     paidAt: i.paidAt ? new Date(i.paidAt) : null,
   }))
 
+  const typedByClient = new Map<string, Invoice[]>()
+  for (const inv of typedInvoices) {
+    const list = typedByClient.get(inv.clientId)
+    if (list) list.push(inv)
+    else typedByClient.set(inv.clientId, [inv])
+  }
+  const rawByClient = new Map<string, (typeof invoices.$inferSelect)[]>()
+  for (const inv of orgInvoices) {
+    const list = rawByClient.get(inv.clientId)
+    if (list) list.push(inv)
+    else rawByClient.set(inv.clientId, [inv])
+  }
+
   const enrichedClients = orgClients.map(c => {
-    const clientInvs = typedInvoices.filter(i => i.clientId === c.id)
-    const detailInvoices = orgInvoices.filter(i => i.clientId === c.id).map(i => ({
+    const clientInvs = typedByClient.get(c.id) ?? []
+    const detailInvoices = (rawByClient.get(c.id) ?? []).map(i => ({
       id: i.id,
       invoiceNumber: i.invoiceNumber,
       amount: i.amount,
@@ -52,7 +65,7 @@ export default async function ClientsPage() {
 
   return (
     <div className="flex flex-col space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Clients</h1>
           <p className="text-muted-foreground text-sm mt-1">Payment reliability and outstanding balances per client.</p>
@@ -61,7 +74,7 @@ export default async function ClientsPage() {
       </div>
 
       {orgClients.length === 0 ? (
-        <div className="flex flex-col items-center justify-center p-12 text-center border border-dashed border-border rounded-xl min-h-[400px]">
+        <div className="flex flex-col items-center justify-center px-4 py-10 sm:p-12 text-center border border-dashed border-border rounded-xl min-h-[320px] sm:min-h-[400px]">
           <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center mb-4 text-primary">
             <Users className="h-6 w-6" />
           </div>

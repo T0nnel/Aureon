@@ -2,6 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight, Check, CircleDollarSign, FileSpreadsheet, FileText, ShieldCheck, Users, WalletCards } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Menu } from 'lucide-react'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { InvoiceEmailGenerator } from '@/components/landing/invoice-email-generator'
 import { AgencyOperationsCalculator } from '@/components/landing/roi-calculator'
@@ -23,14 +24,14 @@ const benefits = [
 
 function InvoicePreview() {
   return <div className="overflow-hidden rounded-xl border border-border bg-card shadow-xl shadow-foreground/[0.06]">
-    <div className="flex items-center justify-between border-b border-border px-5 py-4">
+    <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-4 sm:px-5">
       <div><p className="text-sm font-semibold">Receivables overview</p><p className="mt-0.5 text-xs text-muted-foreground">Northstar Studio · Example data</p></div>
       <span className="rounded-md border border-border px-2 py-1 text-[11px] font-medium text-muted-foreground">This month</span>
     </div>
-    <div className="grid grid-cols-3 divide-x divide-border border-b border-border">
-      <div className="p-4"><p className="text-[11px] text-muted-foreground">Outstanding</p><p className="mt-1 text-lg font-semibold tabular-nums">$18,450</p></div>
-      <div className="p-4"><p className="text-[11px] text-muted-foreground">Overdue</p><p className="mt-1 text-lg font-semibold tabular-nums text-amber-700">$3,200</p></div>
-      <div className="p-4"><p className="text-[11px] text-muted-foreground">Collected</p><p className="mt-1 text-lg font-semibold tabular-nums">$24,800</p></div>
+    <div className="grid grid-cols-3 divide-x divide-border border-b border-border [&>div]:p-3 sm:[&>div]:p-4">
+      <div><p className="text-[11px] text-muted-foreground">Outstanding</p><p className="mt-1 text-base sm:text-lg font-semibold tabular-nums">$18,450</p></div>
+      <div><p className="text-[11px] text-muted-foreground">Overdue</p><p className="mt-1 text-base sm:text-lg font-semibold tabular-nums text-amber-700">$3,200</p></div>
+      <div><p className="text-[11px] text-muted-foreground">Collected</p><p className="mt-1 text-base sm:text-lg font-semibold tabular-nums">$24,800</p></div>
     </div>
     <div className="p-4 sm:p-5">
       <div className="mb-3 flex items-center justify-between"><p className="text-xs font-medium">Needs a follow-up</p><span className="text-[11px] text-muted-foreground">2 invoices</span></div>
@@ -45,8 +46,8 @@ function InvoicePreview() {
         </div>
       </div>
       <div className="mt-4 flex items-start gap-3 rounded-lg bg-muted/50 p-3.5">
-        <div className="rounded-md bg-background p-1.5 text-primary"><FileSpreadsheet className="h-4 w-4" /></div>
-        <div><p className="text-xs font-semibold">A reminder is ready for your review</p><p className="mt-1 text-xs leading-5 text-muted-foreground">Check the draft, adjust the tone, then decide whether to send it.</p></div>
+        <div className="shrink-0 rounded-md bg-background p-1.5 text-primary"><FileSpreadsheet className="h-4 w-4" /></div>
+        <div className="min-w-0"><p className="text-xs font-semibold">A reminder is ready for your review</p><p className="mt-1 text-xs leading-5 text-muted-foreground">Check the draft, adjust the tone, then decide whether to send it.</p></div>
         <span className="ml-auto mt-1 h-2 w-2 shrink-0 rounded-full bg-amber-500" aria-label="Awaiting your review" />
       </div>
     </div>
@@ -63,7 +64,7 @@ export default async function LandingPage() {
     isLoggedIn = false
   }
 
-  return <div className="min-h-screen overflow-x-hidden bg-background text-foreground selection:bg-primary/15 selection:text-primary">
+  return <div className="min-h-dvh bg-background text-foreground selection:bg-primary/15 selection:text-primary">
     <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-sm">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link href="/" aria-label="Aureon home" className="shrink-0"><Image src="/aureon-logo.png" alt="Aureon" width={455} height={112} priority className="h-5 sm:h-6 w-auto object-contain object-left" /></Link>
@@ -74,7 +75,7 @@ export default async function LandingPage() {
           <Link href="#request-demo" className="transition-colors hover:text-foreground">Request demo</Link>
           <Link href="/pricing" className="transition-colors hover:text-foreground">Pricing</Link>
         </nav>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
           <ThemeToggle />
           <RequestDemoButton label="Request demo" variant="outline" size="sm" className="hidden sm:inline-flex" />
           {isLoggedIn ? (
@@ -85,6 +86,13 @@ export default async function LandingPage() {
               <Link href="/login?tab=signup"><Button size="sm">Start free <ArrowRight className="ml-1 h-3.5 w-3.5" /></Button></Link>
             </>
           )}
+          <details className="group relative md:hidden">
+            <summary aria-label="Open menu" className="flex size-9 cursor-pointer list-none items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground [&::-webkit-details-marker]:hidden"><Menu className="h-5 w-5" /></summary>
+            <nav aria-label="Mobile navigation" className="absolute right-0 top-full z-50 mt-3 w-56 overflow-hidden rounded-xl border border-border bg-card p-1.5 shadow-xl">
+              {[['#product', 'Product'], ['#how-it-works', 'How it works'], ['#tools', 'Free tools'], ['#request-demo', 'Request demo'], ['/pricing', 'Pricing']].map(([href, label]) => <Link key={href} href={href} className="block rounded-lg px-3 py-3 text-sm text-foreground hover:bg-muted">{label}</Link>)}
+              {!isLoggedIn && <Link href="/login?tab=signin" className="block rounded-lg border-t border-border px-3 py-3 text-sm text-foreground hover:bg-muted">Sign in</Link>}
+            </nav>
+          </details>
         </div>
       </div>
     </header>
@@ -93,13 +101,13 @@ export default async function LandingPage() {
       <section className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[0.88fr_1.12fr] lg:gap-16 lg:px-8 lg:py-24">
         <div>
           <div className="mb-5 flex items-center gap-2 text-xs font-medium text-muted-foreground"><span className="h-px w-6 bg-primary" />RECEIVABLES FOR SERVICE BUSINESSES</div>
-          <h1 className="max-w-xl text-4xl font-semibold leading-[1.12] tracking-tight sm:text-5xl lg:text-[3.55rem]">Spend less time chasing invoices.</h1>
+          <h1 className="max-w-xl text-[2rem] font-semibold leading-[1.15] tracking-tight min-[400px]:text-4xl sm:text-5xl lg:text-[3.55rem]">Spend less time chasing invoices.</h1>
           <p className="mt-5 max-w-xl text-base leading-7 text-muted-foreground">Aureon brings your outstanding invoices into one clear view, flags what needs attention, and helps you follow up—without taking the decision out of your hands.</p>
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
             {isLoggedIn ? (
-              <Link href="/dashboard"><Button size="lg" className="w-full sm:w-auto">Go to Dashboard <ArrowRight className="ml-2 h-4 w-4" /></Button></Link>
+              <Link href="/dashboard" className="sm:w-auto"><Button size="lg" className="w-full sm:w-auto">Go to Dashboard <ArrowRight className="ml-2 h-4 w-4" /></Button></Link>
             ) : (
-              <Link href="/login?tab=signup"><Button size="lg" className="w-full sm:w-auto">Start your 14-day trial <ArrowRight className="ml-2 h-4 w-4" /></Button></Link>
+              <Link href="/login?tab=signup" className="sm:w-auto"><Button size="lg" className="w-full sm:w-auto">Start your 14-day trial <ArrowRight className="ml-2 h-4 w-4" /></Button></Link>
             )}
             <RequestDemoButton label="Request a demo" size="lg" variant="outline" className="w-full sm:w-auto" />
           </div>
@@ -134,7 +142,7 @@ export default async function LandingPage() {
       <section className="border-y border-border bg-muted/25">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1fr_auto] lg:items-center lg:px-8">
           <div className="flex items-start gap-4"><div className="rounded-lg border border-border bg-card p-2.5 text-primary"><ShieldCheck className="h-5 w-5" /></div><div><h2 className="font-semibold">Built around human approval</h2><p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">Nova can draft a recommendation. You remain responsible for the message, the timing, and whether it is sent at all.</p></div></div>
-          <Link href="/security"><Button variant="outline">How we handle security <ArrowRight className="ml-2 h-4 w-4" /></Button></Link>
+          <Link href="/security" className="w-full sm:w-auto"><Button variant="outline" className="w-full sm:w-auto">How we handle security <ArrowRight className="ml-2 h-4 w-4" /></Button></Link>
         </div>
       </section>
 
@@ -152,7 +160,7 @@ export default async function LandingPage() {
               Send us a quick note and we&apos;ll email you back to schedule a personalized demo tailored to your receivables workflow.
             </p>
           </div>
-          <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+          <div className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-6">
             <RequestDemoForm submitLabel="Request demo" />
           </div>
         </div>
@@ -161,7 +169,7 @@ export default async function LandingPage() {
       <section className="border-t border-border bg-card">
         <div className="mx-auto flex max-w-7xl flex-col gap-5 px-4 py-10 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
           <div><div className="flex items-center gap-2 text-sm font-semibold"><Users className="h-4 w-4 text-primary" />Built for lean service teams</div><p className="mt-1 text-sm text-muted-foreground">Clear receivables, thoughtful follow-up, no black-box sending.</p></div>
-          <Link href={isLoggedIn ? '/dashboard' : '/login?tab=signup'}><Button>{isLoggedIn ? 'Open your dashboard' : 'Set up your workspace'} <CircleDollarSign className="ml-2 h-4 w-4" /></Button></Link>
+          <Link href={isLoggedIn ? '/dashboard' : '/login?tab=signup'} className="w-full md:w-auto"><Button className="w-full md:w-auto">{isLoggedIn ? 'Open your dashboard' : 'Set up your workspace'} <CircleDollarSign className="ml-2 h-4 w-4" /></Button></Link>
         </div>
       </section>
     </main>
@@ -169,7 +177,7 @@ export default async function LandingPage() {
     <footer className="border-t border-border bg-background">
       <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-6 text-xs text-muted-foreground sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
         <p>© {new Date().getFullYear()} Aureon. Receivables, made more manageable.</p>
-        <nav aria-label="Legal" className="flex flex-wrap gap-5"><Link href="/privacy" className="hover:text-foreground">Privacy</Link><Link href="/terms" className="hover:text-foreground">Terms</Link><Link href="/eula" className="hover:text-foreground">EULA</Link><Link href="/security" className="hover:text-foreground">Security</Link><Link href="/ai-invoice-follow-up" className="hover:text-foreground">Invoice reminder tool</Link></nav>
+        <nav aria-label="Legal" className="flex flex-wrap gap-x-5 gap-y-3"><Link href="/privacy" className="hover:text-foreground">Privacy</Link><Link href="/terms" className="hover:text-foreground">Terms</Link><Link href="/eula" className="hover:text-foreground">EULA</Link><Link href="/security" className="hover:text-foreground">Security</Link><Link href="/ai-invoice-follow-up" className="hover:text-foreground">Invoice reminder tool</Link></nav>
       </div>
     </footer>
   </div>

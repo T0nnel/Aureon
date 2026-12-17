@@ -49,11 +49,11 @@ export function RecurringActions({ id, status }: { id: string, status: string })
   }
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex w-full items-center gap-3 sm:w-auto">
       <button
         onClick={toggleStatus}
         disabled={loading || deleting}
-        className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+        className={`flex flex-1 items-center justify-center gap-2 px-4 py-2.5 sm:flex-none sm:py-2 rounded-lg text-sm font-medium transition-colors ${
           isPaused
             ? 'bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20'
             : 'bg-amber-500/10 text-amber-600 hover:bg-amber-500/20'
@@ -72,7 +72,7 @@ export function RecurringActions({ id, status }: { id: string, status: string })
       <button
         onClick={handleDelete}
         disabled={loading || deleting}
-        className="flex items-center gap-2 px-3 py-2 text-muted-foreground hover:bg-destructive/10 hover:text-destructive rounded-lg transition-colors disabled:opacity-50"
+        className="flex items-center gap-2 px-3 py-2.5 sm:py-2 text-muted-foreground hover:bg-destructive/10 hover:text-destructive rounded-lg transition-colors disabled:opacity-50"
         title="Delete Automation"
       >
         {deleting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}

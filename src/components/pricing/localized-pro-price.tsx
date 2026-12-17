@@ -48,7 +48,7 @@ export function LocalizedProPrice({
   return (
     <div>
       <div className="mt-4 flex items-baseline gap-2 flex-wrap">
-        <span className="text-5xl font-extrabold">{formattedDisplay}</span>
+        <span className="text-4xl sm:text-5xl font-extrabold">{formattedDisplay}</span>
         <span className="text-xl font-medium text-muted-foreground">/month</span>
       </div>
       <div className="mt-2 flex items-center justify-between gap-2 text-xs text-muted-foreground">

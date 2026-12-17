@@ -65,7 +65,7 @@ export default async function SettingsPage() {
         <Card className="border-border/60 bg-card/50 backdrop-blur-sm">
           <CardContent className="p-0">
             {/* Avatar Row */}
-            <div className="flex items-center gap-4 p-6 border-b border-border/40">
+            <div className="flex items-center gap-3 p-4 sm:gap-4 sm:p-6 border-b border-border/40">
               <div className="h-14 w-14 rounded-full bg-gradient-to-br from-primary/80 to-primary flex items-center justify-center text-primary-foreground font-bold text-xl shrink-0 shadow-lg shadow-primary/20">
                 {user.email?.charAt(0).toUpperCase() || 'U'}
               </div>
@@ -82,15 +82,15 @@ export default async function SettingsPage() {
 
             {/* Details */}
             <div className="divide-y divide-border/40">
-              <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 text-sm">
-                <div className="flex items-center gap-2.5 text-muted-foreground shrink-0">
+              <div className="flex items-center justify-between gap-4 px-4 py-3.5 text-sm sm:px-6">
+                <div className="flex shrink-0 items-center gap-2.5 text-muted-foreground">
                   <Mail className="h-4 w-4" />
                   <span>Email</span>
                 </div>
-                <span className="font-medium text-foreground truncate min-w-0">{user.email}</span>
+                <span className="min-w-0 break-all text-right font-medium text-foreground">{user.email}</span>
               </div>
-              <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 text-sm">
-                <div className="flex items-center gap-2.5 text-muted-foreground shrink-0">
+              <div className="flex items-center justify-between gap-4 px-4 py-3.5 text-sm sm:px-6">
+                <div className="flex shrink-0 items-center gap-2.5 text-muted-foreground">
                   <Shield className="h-4 w-4" />
                   <span>Member Since</span>
                 </div>
@@ -110,15 +110,15 @@ export default async function SettingsPage() {
         <Card className="border-border/60 bg-card/50 backdrop-blur-sm">
           <CardContent className="p-0">
             <div className="divide-y divide-border/40">
-              <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 text-sm">
-                <div className="flex items-center gap-2.5 text-muted-foreground shrink-0">
+              <div className="flex items-center justify-between gap-4 px-4 py-3.5 text-sm sm:px-6">
+                <div className="flex shrink-0 items-center gap-2.5 text-muted-foreground">
                   <Building2 className="h-4 w-4" />
                   <span>Organization Name</span>
                 </div>
-                <span className="font-medium text-foreground truncate min-w-0">{org?.name || '—'}</span>
+                <span className="min-w-0 break-words text-right font-medium text-foreground">{org?.name || '—'}</span>
               </div>
-              <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 text-sm">
-                <div className="flex items-center gap-2.5 text-muted-foreground shrink-0">
+              <div className="flex items-center justify-between gap-4 px-4 py-3.5 text-sm sm:px-6">
+                <div className="flex shrink-0 items-center gap-2.5 text-muted-foreground">
                   <Settings2 className="h-4 w-4" />
                   <span>Workspace ID</span>
                 </div>
@@ -178,8 +178,8 @@ export default async function SettingsPage() {
             <span>Danger Zone</span>
           </div>
           <Card className="border-red-500/20 bg-red-500/5 backdrop-blur-sm">
-            <CardContent className="p-6">
-              <div className="flex flex-col sm:flex-row gap-6 justify-between items-start sm:items-center">
+            <CardContent className="p-4 sm:p-6">
+              <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 justify-between items-start sm:items-center">
                 <div>
                   <h3 className="font-semibold text-foreground">Delete Workspace</h3>
                   <p className="text-sm text-muted-foreground mt-1 max-w-lg">

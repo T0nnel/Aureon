@@ -120,7 +120,7 @@ export function RequestDemoForm({
         </p>
       )}
 
-      <div className="flex justify-end gap-2 pt-1">
+      <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
         {onCancel && (
           <Button type="button" variant="ghost" onClick={onCancel} disabled={loading}>
             Cancel
@@ -162,14 +162,14 @@ export function RequestDemoButton({
           role="dialog"
           aria-modal="true"
           aria-labelledby="request-demo-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto overscroll-contain bg-black/60 backdrop-blur-sm p-3 sm:items-center sm:p-4"
         >
-          <div className="relative w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-2xl text-foreground">
+          <div className="relative my-auto w-full max-w-md rounded-2xl border border-border bg-card p-5 shadow-2xl sm:p-6 text-foreground">
             <button
               type="button"
               onClick={() => setOpen(false)}
               aria-label="Close"
-              className="absolute right-4 top-4 rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="absolute right-3 top-3 rounded-md p-2 sm:right-4 sm:top-4 sm:p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
             >
               <X className="h-4 w-4" />
             </button>

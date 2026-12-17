@@ -3,19 +3,11 @@ import { db } from '@/db'
 import { invoices, clients, paymentPromises } from '@/db/schema'
 import { eq, desc } from 'drizzle-orm'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
 import { Badge } from '@/components/ui/badge'
 import { AddInvoiceDialog } from './add-invoice-dialog'
 import { NovaScanButton } from './nova-scan-button'
 import { InvoiceActionsCell } from './invoice-actions-cell'
-import { InvoiceTableBody } from './invoice-table-body'
+import { InvoiceList } from './invoice-list'
 import { DollarSign, Clock, AlertTriangle, CheckCircle2, FileText } from 'lucide-react'
 
 export default async function InvoicesPage() {
@@ -100,7 +92,7 @@ export default async function InvoicesPage() {
             Track receivables, detect overdue deadlines, and automate reminders with Nova.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center [&>*]:w-full sm:[&>*]:w-auto [&_button]:w-full sm:[&_button]:w-auto">
           <NovaScanButton />
           <AddInvoiceDialog clients={orgClients} />
         </div>
@@ -114,7 +106,7 @@ export default async function InvoicesPage() {
             <DollarSign className="h-4 w-4 text-primary" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">
+            <div className="text-xl sm:text-2xl font-bold break-words">
               ${(totalOutstandingCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2 })}
             </div>
             <p className="text-xs text-muted-foreground mt-1">
@@ -129,7 +121,7 @@ export default async function InvoicesPage() {
             <AlertTriangle className="h-4 w-4 text-red-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-red-600 dark:text-red-400">
+            <div className="text-xl sm:text-2xl font-bold break-words text-red-600 dark:text-red-400">
               ${(overdueTotalCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2 })}
             </div>
             <p className="text-xs text-muted-foreground mt-1">
@@ -144,7 +136,7 @@ export default async function InvoicesPage() {
             <CheckCircle2 className="h-4 w-4 text-emerald-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+            <div className="text-xl sm:text-2xl font-bold break-words text-emerald-600 dark:text-emerald-400">
               ${(paidTotalCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2 })}
             </div>
             <p className="text-xs text-muted-foreground mt-1">
@@ -162,9 +154,9 @@ export default async function InvoicesPage() {
             Live synchronization of invoices across all client accounts.
           </CardDescription>
         </CardHeader>
-        <CardContent className="p-0 overflow-x-auto">
+        <CardContent className="p-0">
           {orgInvoices.length === 0 ? (
-            <div className="flex flex-col items-center justify-center p-12 text-center">
+            <div className="flex flex-col items-center justify-center px-4 py-10 text-center sm:p-12">
               <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center mb-4 text-primary">
                 <FileText className="h-6 w-6" />
               </div>
@@ -175,19 +167,7 @@ export default async function InvoicesPage() {
               <AddInvoiceDialog clients={orgClients} />
             </div>
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow className="hover:bg-transparent">
-                  <TableHead>Invoice #</TableHead>
-                  <TableHead>Client</TableHead>
-                  <TableHead>Amount</TableHead>
-                  <TableHead>Due Date</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <InvoiceTableBody invoices={orgInvoices} />
-            </Table>
+            <InvoiceList invoices={orgInvoices} />
           )}
         </CardContent>
       </Card>

@@ -31,6 +31,12 @@ describe('proxy rate limiting', () => {
     expect(updateSession).toHaveBeenCalledTimes(1)
   })
 
+  it('lets the visitor beacon through without a Supabase session refresh', async () => {
+    const res = await proxy(req('/api/track', uniqueIp()))
+    expect(res.status).toBe(200)
+    expect(updateSession).not.toHaveBeenCalled()
+  })
+
   it('allows API traffic under the limit', async () => {
     const ip = uniqueIp()
     for (let i = 0; i < 60; i++) {

@@ -38,7 +38,7 @@ export function ClientDetailModal({ client, invoices, healthGrade, open, onClose
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="h-[85vh] w-[calc(100vw-2rem)] max-w-2xl overflow-y-auto border-border bg-card p-5 shadow-lg sm:p-6">
+      <DialogContent className="max-h-[90dvh] min-h-[50dvh] w-[calc(100vw-1.5rem)] max-w-2xl overflow-y-auto border-border bg-card p-5 shadow-lg sm:p-6">
         <DialogHeader className="pb-5 border-b border-border/40">
           <div className="flex items-center gap-4">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-lg font-semibold text-primary">
@@ -62,17 +62,17 @@ export function ClientDetailModal({ client, invoices, healthGrade, open, onClose
         </DialogHeader>
 
         {/* Metrics */}
-        <div className="grid grid-cols-3 gap-6 py-6 border-b border-border/40">
+        <div className="grid grid-cols-3 gap-2 py-5 sm:gap-6 sm:py-6 border-b border-border/40">
           <div className="text-center">
-            <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Outstanding</p>
-            <p className="text-lg font-bold text-foreground">{fmt(outstanding)}</p>
+            <p className="text-[10px] sm:text-xs text-muted-foreground uppercase tracking-wider mb-1">Outstanding</p>
+            <p className="text-sm sm:text-lg font-bold text-foreground break-words">{fmt(outstanding)}</p>
           </div>
           <div className="text-center border-x border-border/40">
-            <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Total Paid</p>
-            <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400">{fmt(totalPaid)}</p>
+            <p className="text-[10px] sm:text-xs text-muted-foreground uppercase tracking-wider mb-1">Total Paid</p>
+            <p className="text-sm sm:text-lg font-bold text-emerald-600 dark:text-emerald-400 break-words">{fmt(totalPaid)}</p>
           </div>
           <div className="text-center">
-            <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Overdue</p>
+            <p className="text-[10px] sm:text-xs text-muted-foreground uppercase tracking-wider mb-1">Overdue</p>
             <p className={`text-lg font-bold ${overdueCount > 0 ? 'text-red-500' : 'text-foreground'}`}>{overdueCount}</p>
           </div>
         </div>
@@ -84,7 +84,7 @@ export function ClientDetailModal({ client, invoices, healthGrade, open, onClose
             {client.email && (
               <div className="flex items-center gap-3 py-2 px-3 rounded-lg bg-muted/30">
                 <Mail className="h-4 w-4 text-muted-foreground shrink-0" />
-                <span className="text-sm">{client.email}</span>
+                <span className="min-w-0 break-all text-sm">{client.email}</span>
               </div>
             )}
             {client.company && (
@@ -102,7 +102,7 @@ export function ClientDetailModal({ client, invoices, healthGrade, open, onClose
           {invoices.length === 0 ? (
             <p className="text-sm text-muted-foreground text-center py-6">No invoices yet.</p>
           ) : (
-            <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+            <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
               {invoices
                 .sort((a, b) => new Date(b.dueDate).getTime() - new Date(a.dueDate).getTime())
                 .map(inv => {
@@ -110,8 +110,8 @@ export function ClientDetailModal({ client, invoices, healthGrade, open, onClose
                 const status = isOverdue ? 'overdue' : inv.status
                 return (
                   <div key={inv.id} className="flex items-center justify-between gap-3 rounded-lg border border-border/70 bg-background p-3">
-                    <div className="flex items-center gap-3">
-                      <div className="h-8 w-8 rounded-md bg-muted flex items-center justify-center">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div className="h-8 w-8 shrink-0 rounded-md bg-muted flex items-center justify-center">
                         <FileText className="h-4 w-4 text-muted-foreground" />
                       </div>
                       <div>
@@ -119,7 +119,7 @@ export function ClientDetailModal({ client, invoices, healthGrade, open, onClose
                         <p className="text-xs text-muted-foreground">Due {new Date(inv.dueDate).toLocaleDateString()}</p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-3">
+                    <div className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-3">
                       <span className="text-sm font-bold">{fmt(inv.amount)}</span>
                       {status === 'paid' ? (
                         <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 text-xs">

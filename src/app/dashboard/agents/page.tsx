@@ -36,13 +36,13 @@ export default async function AgentsPage() {
         <Card className="lg:col-span-2 border-primary/30 bg-gradient-to-b from-card to-card/60 shadow-sm relative overflow-hidden">
           <div className="absolute top-0 right-0 h-32 w-32 bg-primary/10 rounded-full blur-3xl -z-10" />
           <CardHeader className="pb-4">
-            <div className="flex items-start justify-between">
+            <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="h-12 w-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center border border-primary/20 shadow-inner">
+                <div className="h-12 w-12 shrink-0 rounded-xl bg-primary/10 text-primary flex items-center justify-center border border-primary/20 shadow-inner">
                   <Bot className="h-6 w-6" />
                 </div>
                 <div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <CardTitle className="text-xl font-bold">Nova</CardTitle>
                     <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 text-xs">
                       Active & Monitoring
@@ -65,7 +65,7 @@ export default async function AgentsPage() {
               Nova is deployed to monitor outstanding invoices, detect payment delays, draft personalized follow-ups, and summarize agency cashflow operations.
             </p>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-4 gap-3">
               <div className="p-3 rounded-lg bg-muted/40 border border-border/50">
                 <span className="text-xs text-muted-foreground block">Response Tone</span>
                 <span className="text-sm font-semibold mt-0.5 block">Professional & Firm</span>
@@ -128,7 +128,7 @@ export default async function AgentsPage() {
             ].map((employee, idx) => (
               <div
                 key={idx}
-                className="flex items-center justify-between p-3 rounded-lg border border-border/50 bg-background/50 text-xs"
+                className="flex items-center justify-between gap-3 p-3 rounded-lg border border-border/50 bg-background/50 text-xs"
               >
                 <div>
                   <span className="font-semibold text-foreground">{employee.name}</span>

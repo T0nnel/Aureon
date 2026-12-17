@@ -1,7 +1,7 @@
 import { getAuthenticatedUserAndOrg } from '@/utils/auth'
 import { db } from '@/db'
 import { invoices, clients, approvalRequests, activities, recommendations, integrations } from '@/db/schema'
-import { eq, desc, and } from 'drizzle-orm'
+import { eq, desc, and, inArray } from 'drizzle-orm'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -60,7 +60,7 @@ export default async function DashboardPage() {
 
   let orgInvoices: (typeof invoices.$inferSelect)[] = []
   let orgClients: (typeof clients.$inferSelect)[] = []
-  let pendingApprovals: (typeof approvalRequests.$inferSelect)[] = []
+  let pendingApprovals: { id: string; status: string | null; snoozedUntil: Date | null }[] = []
   let recentActivities: (typeof activities.$inferSelect)[] = []
   let activeRecommendations: (typeof recommendations.$inferSelect)[] = []
   let isQbConnected = false
@@ -77,7 +77,10 @@ export default async function DashboardPage() {
     ] = await Promise.all([
       db.select().from(invoices).where(eq(invoices.organizationId, orgId)),
       db.select().from(clients).where(eq(clients.organizationId, orgId)),
-      db.select().from(approvalRequests).where(eq(approvalRequests.organizationId, orgId)).orderBy(desc(approvalRequests.createdAt)),
+      // Only the columns needed to count pending items; payloads hold full email bodies.
+      db.select({ id: approvalRequests.id, status: approvalRequests.status, snoozedUntil: approvalRequests.snoozedUntil })
+        .from(approvalRequests)
+        .where(and(eq(approvalRequests.organizationId, orgId), inArray(approvalRequests.status, ['pending', 'snoozed']))),
       db.select().from(activities).where(eq(activities.organizationId, orgId)).orderBy(desc(activities.createdAt)).limit(6),
       db.select().from(recommendations).where(and(eq(recommendations.organizationId, orgId), eq(recommendations.status, 'active'))).orderBy(desc(recommendations.createdAt)).limit(5),
       db.query.integrations.findFirst({
@@ -114,6 +117,7 @@ export default async function DashboardPage() {
 
   // Client reliability map
   const clientReliabilityMap = new Map<string, number>()
+  const clientsById = new Map(orgClients.map((c) => [c.id, c]))
   const clientInvoicesMap = new Map<string, Invoice[]>()
   for (const c of orgClients) clientInvoicesMap.set(c.id, [])
   for (const inv of typedInvoices) {
@@ -129,7 +133,7 @@ export default async function DashboardPage() {
     .map(i => ({
       invoice: i,
       risk: calculateInvoiceRisk(i, clientReliabilityMap.get(i.clientId) ?? 100),
-      client: orgClients.find((c) => c.id === i.clientId),
+      client: clientsById.get(i.clientId),
       daysOverdue: Math.floor((currentTimeMs - i.dueDate.getTime()) / (1000 * 60 * 60 * 24)),
     }))
     .sort((a, b) => {
@@ -170,7 +174,7 @@ export default async function DashboardPage() {
             Here&apos;s what needs your attention today — <span className="font-medium text-foreground">{authData?.organization?.name || 'your business'}</span>
           </p>
         </div>
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-3 sm:shrink-0">
           {isQbConnected && (
             <div className="hidden sm:flex flex-col items-end mr-2 text-muted-foreground text-[10px]">
               <span className="flex items-center gap-1 text-green-600 font-medium">
@@ -179,8 +183,8 @@ export default async function DashboardPage() {
               <span>Last synced {qbLastSynced ? qbLastSynced.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Never'}</span>
             </div>
           )}
-          <Link href="/dashboard/approvals">
-            <Button size="sm" className="gap-2">
+          <Link href="/dashboard/approvals" className="w-full sm:w-auto">
+            <Button size="sm" className="w-full gap-2 sm:w-auto">
               <ShieldCheck className="h-4 w-4" />
               Approval Queue ({pendingApprovals.length})
             </Button>
@@ -193,12 +197,12 @@ export default async function DashboardPage() {
         <h2 className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-3 px-0.5">Cash Position</h2>
         <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
           <Card className="border-border bg-card">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Outstanding</CardTitle>
+            <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
+              <CardTitle className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-muted-foreground">Outstanding</CardTitle>
               <DollarSign className="h-4 w-4 text-primary" />
             </CardHeader>
             <CardContent>
-              <div className="text-xl sm:text-2xl font-bold">{fmt(cashSummary.outstanding)}</div>
+              <div className="break-words text-lg sm:text-2xl font-bold">{fmt(cashSummary.outstanding)}</div>
               <p className="text-xs text-muted-foreground mt-0.5">
                 {orgInvoices.filter(i => i.status !== 'paid').length} unpaid invoices
               </p>
@@ -206,12 +210,12 @@ export default async function DashboardPage() {
           </Card>
 
           <Card className="border-border bg-card">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-xs font-semibold uppercase tracking-wider text-red-500">Overdue</CardTitle>
+            <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
+              <CardTitle className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-red-500">Overdue</CardTitle>
               <AlertTriangle className="h-4 w-4 text-red-500" />
             </CardHeader>
             <CardContent>
-              <div className="text-xl sm:text-2xl font-bold text-red-600 dark:text-red-400">{fmt(cashSummary.overdue)}</div>
+              <div className="break-words text-lg sm:text-2xl font-bold text-red-600 dark:text-red-400">{fmt(cashSummary.overdue)}</div>
               <p className="text-xs text-muted-foreground mt-0.5">
                 {needsAttention.length} invoice{needsAttention.length !== 1 ? 's' : ''} past due
               </p>
@@ -219,23 +223,23 @@ export default async function DashboardPage() {
           </Card>
 
           <Card className="border-border bg-card">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Expected In</CardTitle>
+            <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
+              <CardTitle className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-muted-foreground">Expected In</CardTitle>
               <TrendingUp className="h-4 w-4 text-emerald-500" />
             </CardHeader>
             <CardContent>
-              <div className="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400">{fmt(cashSummary.expected)}</div>
+              <div className="break-words text-lg sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400">{fmt(cashSummary.expected)}</div>
               <p className="text-xs text-muted-foreground mt-0.5">From upcoming invoices</p>
             </CardContent>
           </Card>
 
           <Card className="border-border bg-card">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Collected</CardTitle>
+            <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
+              <CardTitle className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-muted-foreground">Collected</CardTitle>
               <Target className="h-4 w-4 text-primary" />
             </CardHeader>
             <CardContent>
-              <div className="text-xl sm:text-2xl font-bold">{fmt(cashSummary.collectedThisMonth)}</div>
+              <div className="break-words text-lg sm:text-2xl font-bold">{fmt(cashSummary.collectedThisMonth)}</div>
               <p className="text-xs text-muted-foreground mt-0.5">This month (approx.)</p>
             </CardContent>
           </Card>
@@ -273,9 +277,9 @@ export default async function DashboardPage() {
                     <div className="space-y-1">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-semibold text-sm">#{invoice.invoiceNumber}</span>
-                        <Badge variant="outline" className="text-[10px]">
+                        <Badge variant="outline" className="max-w-[12rem] text-[10px]"><span className="truncate">
                           {client?.name || 'Unknown Client'}
-                        </Badge>
+                        </span></Badge>
                         <Badge
                           variant="outline"
                           className={`text-[10px] ${
@@ -292,12 +296,12 @@ export default async function DashboardPage() {
                         {' '}• {daysOverdue} day{daysOverdue !== 1 ? 's' : ''} overdue
                       </p>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="grid grid-cols-2 gap-2 sm:flex sm:shrink-0 sm:items-center [&_a]:block">
                       <Link href={`/dashboard/invoices`}>
-                        <Button size="sm" variant="secondary" className="text-xs h-8">Review</Button>
+                        <Button size="sm" variant="secondary" className="w-full text-xs sm:w-auto">Review</Button>
                       </Link>
                       <Link href={pendingApprovals.length > 0 ? '/dashboard/approvals' : '/dashboard/invoices'}>
-                        <Button size="sm" className="text-xs h-8 gap-1">
+                        <Button size="sm" className="w-full gap-1 text-xs sm:w-auto">
                           <Zap className="h-3 w-3" /> {pendingApprovals.length > 0 ? 'Review draft' : 'Draft reminder'}
                         </Button>
                       </Link>
@@ -325,7 +329,7 @@ export default async function DashboardPage() {
                   <Bot className="h-5 w-5 text-primary" />
                 </div>
                 <h3 className="font-semibold text-foreground text-base">Unlock Nova&apos;s Insights</h3>
-                <p className="text-xs max-w-[200px] mx-auto">Upgrade to Pro to get AI-powered recommendations on your cash flow.</p>
+                <p className="text-xs max-w-[240px] mx-auto">Upgrade to Pro to get AI-powered recommendations on your cash flow.</p>
                 <Link href="/pricing" className="block mt-4">
                   <Button size="sm" className="w-full">Upgrade to Pro</Button>
                 </Link>
@@ -377,7 +381,7 @@ export default async function DashboardPage() {
       {/* ─── 4.5. Automation Upgrade Prompt (Starter/Trial only) ─── */}
       {authData?.organization?.plan && !isProPlan(authData.organization.plan) && (
         <Card className="border-primary/20 bg-primary/[0.025] shadow-none">
-          <CardContent className="p-6 flex flex-col sm:flex-row items-center justify-between gap-6">
+          <CardContent className="p-4 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-6">
             <div className="space-y-1 text-center sm:text-left">
               <h3 className="text-lg font-bold flex items-center justify-center sm:justify-start gap-2 text-foreground">
                 <Zap className="h-5 w-5 text-primary" />
@@ -387,7 +391,7 @@ export default async function DashboardPage() {
                 Aureon can automatically sync your invoices and monitor payment risks with QuickBooks.
               </p>
             </div>
-            <Link href="/pricing" className="shrink-0">
+            <Link href="/pricing" className="w-full sm:w-auto sm:shrink-0">
               <Button className="w-full sm:w-auto">
                 Unlock Pro Automation
               </Button>
@@ -416,16 +420,16 @@ export default async function DashboardPage() {
             ) : (
               <div className="space-y-2">
                 {upcoming.slice(0, 4).map((inv) => {
-                  const c = orgClients.find((cl) => cl.id === inv.clientId)
+                  const c = clientsById.get(inv.clientId)
                   const reliability = clientReliabilityMap.get(inv.clientId) ?? 100
                   const daysUntilDue = Math.ceil((inv.dueDate.getTime() - currentTimeMs) / (1000 * 60 * 60 * 24))
                   return (
-                    <div key={inv.id} className="flex items-center justify-between py-2 border-b border-border/30 last:border-0">
-                      <div>
+                    <div key={inv.id} className="flex flex-col gap-1.5 py-2.5 border-b border-border/30 last:border-0 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="min-w-0">
                         <span className="text-sm font-medium">#{inv.invoiceNumber}</span>
-                        <span className="text-xs text-muted-foreground ml-2">— {c?.name || 'Client'}</span>
+                        <span className="text-xs text-muted-foreground ml-2 break-words">— {c?.name || 'Client'}</span>
                       </div>
-                      <div className="flex items-center gap-3">
+                      <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                         <span className="text-sm font-semibold">{fmt(inv.amount)}</span>
                         <Badge variant="outline" className={`text-[10px] ${
                           daysUntilDue <= 1 ? 'bg-red-500/10 text-red-500 border-red-500/20' :

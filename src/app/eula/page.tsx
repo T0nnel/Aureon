@@ -8,9 +8,9 @@ export const metadata = {
 
 export default function EulaPage() {
   return (
-    <div className="max-w-3xl mx-auto py-16 px-4 space-y-8">
+    <div className="max-w-3xl mx-auto py-10 sm:py-16 px-4 sm:px-6 space-y-6 sm:space-y-8">
       <div>
-        <h1 className="text-4xl font-bold tracking-tight mb-2">End-User License Agreement</h1>
+        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-2 break-words">End-User License Agreement</h1>
         <p className="text-muted-foreground text-sm">Effective date: December 4, 2026</p>
       </div>
 
@@ -112,14 +112,11 @@ export default function EulaPage() {
         </CardContent>
       </Card>
 
-      <div className="text-xs text-muted-foreground text-center pt-4">
+      <div className="flex flex-wrap justify-center gap-x-3 gap-y-2 text-xs text-muted-foreground pt-4">
         <Link href="/privacy" className="hover:underline">Privacy Policy</Link>
-        {' · '}
-        <Link href="/terms" className="hover:underline">Terms of Service</Link>
-        {' · '}
-        <Link href="/security" className="hover:underline">Security</Link>
-        {' · '}
-        <Link href="/" className="hover:underline">Home</Link>
+                <Link href="/terms" className="hover:underline">Terms of Service</Link>
+                <Link href="/security" className="hover:underline">Security</Link>
+                <Link href="/" className="hover:underline">Home</Link>
       </div>
     </div>
   )

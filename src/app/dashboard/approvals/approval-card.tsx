@@ -78,7 +78,7 @@ export function ApprovalCard({ request }: ApprovalCardProps) {
       {/* Collapsed Row — always visible */}
       <button
         onClick={() => setExpanded(!expanded)}
-        className="w-full flex items-center justify-between px-4 py-3.5 text-left hover:bg-muted/20 transition-colors"
+        className="w-full flex flex-col gap-2.5 px-4 py-3.5 text-left sm:flex-row sm:items-center sm:justify-between hover:bg-muted/20 transition-colors"
       >
         <div className="flex items-center gap-3 min-w-0">
           <div className="h-8 w-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
@@ -88,13 +88,13 @@ export function ApprovalCard({ request }: ApprovalCardProps) {
             <p className="text-sm font-semibold text-foreground truncate">
               {data.clientName || 'Unknown Client'}
             </p>
-            <p className="text-xs text-muted-foreground">
+            <p className="truncate text-xs text-muted-foreground">
               Invoice #{data.invoiceNumber || '—'} · {data.clientEmail || 'No email'}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0 ml-3">
+        <div className="flex shrink-0 flex-wrap items-center gap-2 pl-11 sm:ml-3 sm:pl-0">
           <Badge variant="outline" className={`text-xs font-medium ${urgencyColor}`}>
             {data.daysOverdue > 0 ? `${data.daysOverdue}d overdue` : 'Pre-due'}
           </Badge>
@@ -102,8 +102,8 @@ export function ApprovalCard({ request }: ApprovalCardProps) {
             {data.amountFormatted}
           </Badge>
           {expanded
-            ? <ChevronUp className="h-4 w-4 text-muted-foreground" />
-            : <ChevronDown className="h-4 w-4 text-muted-foreground" />
+            ? <ChevronUp className="ml-auto h-4 w-4 text-muted-foreground sm:ml-0" />
+            : <ChevronDown className="ml-auto h-4 w-4 text-muted-foreground sm:ml-0" />
           }
         </div>
       </button>
@@ -144,19 +144,19 @@ export function ApprovalCard({ request }: ApprovalCardProps) {
             )}
 
             <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
-              <span className="font-medium text-foreground">Subject: {data.subject}</span>
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 text-xs text-muted-foreground">
+              <span className="min-w-0 break-words font-medium text-foreground">Subject: {data.subject}</span>
               <div className="flex items-center gap-2">
                 <button
                   onClick={handleCopy}
-                  className="flex items-center gap-1 hover:text-foreground transition-colors"
+                  className="flex items-center gap-1 rounded-md px-2 py-2 hover:text-foreground transition-colors sm:p-0"
                 >
                   {copied ? <CheckCircle2 className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
                   <span>{copied ? 'Copied' : 'Copy'}</span>
                 </button>
                 <button
                   onClick={() => setEditing(!editing)}
-                  className="flex items-center gap-1 hover:text-foreground transition-colors"
+                  className="flex items-center gap-1 rounded-md px-2 py-2 hover:text-foreground transition-colors sm:p-0"
                 >
                   <Edit3 className="h-3 w-3" />
                   <span>{editing ? 'Preview' : 'Edit'}</span>
@@ -179,25 +179,25 @@ export function ApprovalCard({ request }: ApprovalCardProps) {
           </div>
 
           {/* Actions */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div className="flex flex-col gap-2 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             <Button
               variant="ghost"
               size="sm"
               onClick={handleSnooze}
               disabled={!!loading}
-              className="text-xs h-8 gap-1 text-muted-foreground hover:text-foreground"
+              className="h-10 gap-1 text-xs text-muted-foreground hover:text-foreground sm:h-8"
             >
               {loading === 'snooze' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Clock className="h-3.5 w-3.5" />}
               Snooze 3d
             </Button>
 
-            <div className="flex items-center gap-2">
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={handleReject}
                 disabled={!!loading}
-                className="text-xs h-8 text-destructive hover:bg-destructive/10"
+                className="h-10 text-xs text-destructive hover:bg-destructive/10 sm:h-8"
               >
                 {loading === 'reject' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <X className="mr-1 h-3.5 w-3.5" />}
                 Dismiss
@@ -206,7 +206,7 @@ export function ApprovalCard({ request }: ApprovalCardProps) {
                 size="sm"
                 onClick={handleApprove}
                 disabled={!!loading}
-                className="text-xs h-8 gap-1 bg-primary text-primary-foreground font-medium shadow-sm"
+                className="h-10 gap-1 bg-primary text-xs font-medium text-primary-foreground shadow-sm sm:h-8"
               >
                 {loading === 'approve' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
                 Approve & Send

@@ -78,7 +78,7 @@ export default async function InvitePage({ searchParams }: Props) {
     .where(eq(invites.id, invite.id))
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background p-4">
+    <div className="min-h-dvh flex items-center justify-center bg-background p-4">
       <Card className="w-full max-w-md border-border/60 bg-card/80 backdrop-blur-sm shadow-2xl">
         <CardHeader className="text-center pb-4">
           <div className="mx-auto mb-4 h-16 w-16 rounded-full bg-emerald-500/10 flex items-center justify-center">
@@ -104,7 +104,7 @@ export default async function InvitePage({ searchParams }: Props) {
 
 function InviteError({ message }: { message: string }) {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background p-4">
+    <div className="min-h-dvh flex items-center justify-center bg-background p-4">
       <Card className="w-full max-w-md border-border/60 bg-card/80 backdrop-blur-sm shadow-2xl">
         <CardHeader className="text-center pb-4">
           <div className="mx-auto mb-4 h-16 w-16 rounded-full bg-destructive/10 flex items-center justify-center">

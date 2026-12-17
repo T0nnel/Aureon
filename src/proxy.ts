@@ -71,6 +71,9 @@ export async function proxy(request: NextRequest) {
     )
   }
 
+  // The visitor beacon needs neither a session nor the Supabase auth round trip.
+  if (request.nextUrl.pathname === '/api/track') return NextResponse.next()
+
   return await updateSession(request)
 }
 
@@ -83,8 +86,10 @@ export const config = {
      * - _next/static (static files)
      * - _next/image (image optimization files)
      * - favicon.ico (favicon file)
+     * - robots.txt / sitemap.xml and the public marketing + legal pages, which never
+     *   read the session, so they skip the Supabase auth round trip
      * Feel free to modify this pattern to include more paths.
      */
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|(?:privacy|terms|eula|security|ai-for-agencies|ai-invoice-follow-up)$|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
   ],
 }

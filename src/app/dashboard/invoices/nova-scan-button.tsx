@@ -25,7 +25,7 @@ export function NovaScanButton() {
   }
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
       {result && (
         <span className="text-xs flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-3 py-1.5 rounded-md border border-emerald-500/20 animate-in fade-in">
           <CheckCircle2 className="h-3.5 w-3.5" />

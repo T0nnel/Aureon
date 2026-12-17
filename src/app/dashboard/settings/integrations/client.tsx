@@ -77,7 +77,7 @@ export default function IntegrationsClient({ orgId, quickbooks, isEnterprise, is
       <div className="relative">
         <Card>
         <CardHeader>
-          <CardTitle className="flex items-center justify-between">
+          <CardTitle className="flex flex-wrap items-center justify-between gap-2">
             <span>QuickBooks Online</span>
             {isConnected && (
               <span className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full flex items-center gap-1 font-medium">
@@ -104,15 +104,15 @@ export default function IntegrationsClient({ orgId, quickbooks, isEnterprise, is
             </div>
           ) : isConnected ? (
             <div className="space-y-4 text-sm">
-              <div className="flex justify-between py-2 border-b">
+              <div className="flex justify-between gap-4 py-2 border-b">
                 <span className="text-muted-foreground">Company</span>
-                <span className="font-medium">{quickbooks.externalCompanyName || quickbooks.externalAccountId}</span>
+                <span className="min-w-0 break-words text-right font-medium">{quickbooks.externalCompanyName || quickbooks.externalAccountId}</span>
               </div>
-              <div className="flex justify-between py-2 border-b">
+              <div className="flex justify-between gap-4 py-2 border-b">
                 <span className="text-muted-foreground">Status</span>
                 <span className="font-medium capitalize">{quickbooks.status}</span>
               </div>
-              <div className="flex justify-between py-2 border-b">
+              <div className="flex justify-between gap-4 py-2 border-b">
                 <span className="text-muted-foreground">Last Synced</span>
                 <span className="font-medium">
                   {quickbooks.lastSyncedAt ? new Date(quickbooks.lastSyncedAt).toLocaleString() : 'Never'}
@@ -147,11 +147,11 @@ export default function IntegrationsClient({ orgId, quickbooks, isEnterprise, is
           )}
         </CardContent>
         {isPro && (
-          <p className="px-6 pb-3 text-xs text-muted-foreground">
+          <p className="px-4 sm:px-6 pb-3 text-xs text-muted-foreground">
             Questions about this integration? <a href={supportHref} className="underline">Contact support</a>.
           </p>
         )}
-        <CardFooter className="flex justify-between bg-muted/50 border-t px-6 py-4">
+        <CardFooter className="flex flex-wrap justify-between gap-3 bg-muted/50 border-t px-4 py-4 sm:px-6">
           {!isPro ? (
             <Button className="w-full sm:w-auto ml-auto" onClick={() => window.location.href = '/pricing'}>
               Upgrade to Pro

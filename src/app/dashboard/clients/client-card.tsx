@@ -53,21 +53,21 @@ export function ClientCard({
       <CardContent className="flex flex-col gap-4 py-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-semibold text-sm">{client.name}</span>
+            <span className="break-words font-semibold text-sm">{client.name}</span>
             {client.company && <Badge variant="outline" className="text-[10px] font-normal">{client.company}</Badge>}
             {client.status && client.status !== 'active' && <Badge variant="outline" className="text-[10px] capitalize">{client.status}</Badge>}
           </div>
           <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-            {client.email ? <span className="inline-flex items-center gap-1.5 min-w-0 truncate"><Mail className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{client.email}</span></span> : <span>No email on file</span>}
+            {client.email ? <span className="inline-flex min-w-0 max-w-full items-center gap-1.5"><Mail className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{client.email}</span></span> : <span>No email on file</span>}
             {client.company && <span className="inline-flex items-center gap-1.5"><Building2 className="h-3.5 w-3.5" />{client.company}</span>}
           </div>
         </div>
 
-        <div className="grid grid-cols-2 items-center gap-3 sm:flex sm:gap-8">
+        <div className="grid grid-cols-2 items-center gap-x-4 gap-y-3 sm:flex sm:gap-8">
           <div className="sm:min-w-[90px] text-left sm:text-right"><p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Outstanding</p><p className="mt-1 font-semibold tabular-nums">{(outstanding / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })}</p></div>
           <div className="text-left sm:text-right"><p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Invoices</p><p className="mt-1 font-semibold tabular-nums">{invoices.length}</p></div>
-          <div className="col-span-2 sm:col-span-1 text-left sm:text-right"><p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Payment history</p><p className="mt-1">{healthGrade ? <Badge variant="outline" className={`text-[10px] ${healthGrade.color}`}>{healthGrade.label} · {reliabilityScore}</Badge> : <span className="text-xs text-muted-foreground">Not enough data</span>}</p></div>
-          <Button variant="outline" size="sm" className="col-span-2 sm:col-span-1" onClick={() => setOpen(true)}>View details</Button>
+          <div className="col-span-2 text-left sm:col-span-1 sm:text-right"><p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Payment history</p><p className="mt-1">{healthGrade ? <Badge variant="outline" className={`text-[10px] ${healthGrade.color}`}>{healthGrade.label} · {reliabilityScore}</Badge> : <span className="text-xs text-muted-foreground">Not enough data</span>}</p></div>
+          <Button variant="outline" size="sm" className="col-span-2 h-10 sm:col-span-1 sm:h-7" onClick={() => setOpen(true)}>View details</Button>
         </div>
       </CardContent>
     </Card>

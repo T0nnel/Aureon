@@ -20,8 +20,8 @@ export function TrialBanner({
   if (status === 'active') {
     if (daysLeft > 7) return null
     return (
-      <div className="bg-primary/10 border-b border-primary/20 text-primary-foreground/90 px-4 py-2 text-sm flex items-center justify-center gap-3">
-        <AlertCircle className="h-4 w-4 text-primary" />
+      <div className="bg-primary/10 border-b border-primary/20 text-primary-foreground/90 px-4 py-2 text-sm flex items-center justify-center gap-2 sm:gap-3 text-center">
+        <AlertCircle className="h-4 w-4 shrink-0 text-primary" />
         <span className="text-foreground font-medium">You have {daysLeft} days left in your Aureon trial.</span>
       </div>
     )
@@ -30,8 +30,8 @@ export function TrialBanner({
   if (status === 'expiring_soon') {
     const timeText = daysLeft === 1 ? 'tomorrow' : `in ${daysLeft} days`
     return (
-      <div className="bg-amber-500/10 border-b border-amber-500/20 px-4 py-2 text-sm flex items-center justify-center gap-3">
-        <AlertCircle className="h-4 w-4 text-amber-500" />
+      <div className="bg-amber-500/10 border-b border-amber-500/20 px-4 py-2 text-sm flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center">
+        <AlertCircle className="h-4 w-4 shrink-0 text-amber-500" />
         <span className="text-foreground font-medium">Your free trial ends {timeText}.</span>
         <Link href="/pricing" className="text-amber-600 dark:text-amber-400 font-bold hover:underline">
           Choose a plan to continue monitoring your cash flow.

@@ -44,7 +44,7 @@ export function NovaSettings({ isEnterprise, initialRules, initialWhiteLabel }: 
   return (
     <Card className="border-border/60 bg-card/50 backdrop-blur-sm">
       <CardHeader className="pb-3 border-b border-border/40">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <CardTitle className="text-base font-semibold flex items-center gap-2">
               <Bot className="h-4 w-4 text-primary" />
@@ -76,7 +76,7 @@ export function NovaSettings({ isEnterprise, initialRules, initialWhiteLabel }: 
           <p className="text-xs text-muted-foreground text-right">{rules.length}/2000</p>
         </div>
 
-        <div className="flex items-center justify-between rounded-lg border border-border/50 p-4">
+        <div className="flex items-center justify-between gap-4 rounded-lg border border-border/50 p-4">
           <div className="space-y-0.5">
             <Label className="text-sm font-semibold">White-label Emails</Label>
             <p className="text-xs text-muted-foreground">
@@ -84,6 +84,7 @@ export function NovaSettings({ isEnterprise, initialRules, initialWhiteLabel }: 
             </p>
           </div>
           <Switch 
+            className="shrink-0"
             checked={whiteLabel} 
             onCheckedChange={setWhiteLabel}
           />

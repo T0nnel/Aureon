@@ -40,7 +40,7 @@ export default async function RecurringInvoicesPage() {
         </div>
         <Link
           href="/dashboard/recurring-invoices/new"
-          className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground text-sm font-medium rounded-lg hover:bg-primary/90 transition-colors shadow-sm"
+          className="inline-flex w-full items-center justify-center gap-2 px-4 py-2.5 sm:w-auto sm:py-2 bg-primary text-primary-foreground text-sm font-medium rounded-lg hover:bg-primary/90 transition-colors shadow-sm"
         >
           <Plus className="h-4 w-4" />
           Create Recurring Invoice
@@ -64,7 +64,7 @@ export default async function RecurringInvoicesPage() {
 
       <div>
         {recurringList.length === 0 ? (
-          <div className="h-full min-h-[400px] flex flex-col items-center justify-center text-center p-8 bg-card/30 rounded-2xl border border-border/50 border-dashed">
+          <div className="h-full min-h-[320px] sm:min-h-[400px] flex flex-col items-center justify-center text-center p-5 sm:p-8 bg-card/30 rounded-2xl border border-border/50 border-dashed">
             <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-4 text-primary">
               <Repeat className="h-8 w-8" />
             </div>
@@ -116,24 +116,24 @@ function RecurringInvoiceCard({ config, client }: { config: any, client: any }) 
   return (
     <Link 
       href={`/dashboard/recurring-invoices/${config.id}`}
-      className="group block p-5 rounded-xl border border-border bg-card hover:border-primary/30 transition-all shadow-sm"
+      className="group block p-4 sm:p-5 rounded-xl border border-border bg-card hover:border-primary/30 transition-all shadow-sm"
     >
       <div className="flex items-center justify-between gap-3">
-        <div className="flex items-start gap-3 sm:gap-4 min-w-0">
-          <div className={`p-2.5 rounded-lg shrink-0 ${isPaused ? 'bg-muted text-muted-foreground' : 'bg-primary/10 text-primary'}`}>
+        <div className="flex min-w-0 items-start gap-3 sm:gap-4">
+          <div className={`shrink-0 p-2.5 rounded-lg ${isPaused ? 'bg-muted text-muted-foreground' : 'bg-primary/10 text-primary'}`}>
             <Repeat className="h-5 w-5" />
           </div>
           <div className="min-w-0">
-            <h3 className="text-base font-semibold group-hover:text-primary transition-colors truncate">
+            <h3 className="break-words text-base font-semibold group-hover:text-primary transition-colors">
               {config.title}
             </h3>
-            <p className="text-sm text-muted-foreground">
+            <p className="break-words text-sm text-muted-foreground">
               {client?.name} &middot; ${(config.total / 100).toLocaleString('en-US', { minimumFractionDigits: 2 })} &middot; {config.scheduleType}
             </p>
           </div>
         </div>
         
-        <div className="flex items-center gap-6">
+        <div className="flex shrink-0 items-center gap-3 sm:gap-6">
           <div className="text-right hidden sm:block">
             <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Next Invoice</p>
             <p className="text-sm font-medium">

@@ -22,7 +22,7 @@ export default async function DailyBriefPage() {
   const isPro = isProPlan(authData.organization?.plan)
   if (!isPro) {
     return (
-      <div className="flex flex-col h-[70vh] items-center justify-center">
+      <div className="flex flex-col min-h-[60dvh] items-center justify-center px-2">
         <div className="max-w-md text-center space-y-4">
           <div className="h-16 w-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto text-primary mb-4">
             <Bot className="h-8 w-8" />
@@ -152,12 +152,12 @@ export default async function DailyBriefPage() {
             </div>
           ) : (
             actionItems.map((item, i) => (
-              <div key={i} className="flex items-start gap-4 p-4 rounded-lg border border-border/50 bg-card/50">
+              <div key={i} className="flex flex-wrap items-start gap-x-3 gap-y-3 p-4 rounded-lg border border-border/50 bg-card/50 sm:flex-nowrap sm:gap-4">
                 <AlertTriangle className={`h-4 w-4 mt-0.5 shrink-0 ${
                   item.priority === 'HIGH' ? 'text-red-500' :
                   item.priority === 'MEDIUM' ? 'text-amber-500' : 'text-blue-500'
                 }`} />
-                <div className="flex-1 min-w-0">
+                <div className="min-w-0 flex-1 basis-[calc(100%-2rem)] sm:basis-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-sm font-semibold">{item.title}</span>
                     <Badge variant="outline" className={`text-[10px] ${
@@ -170,8 +170,8 @@ export default async function DailyBriefPage() {
                   </div>
                   <p className="text-xs text-muted-foreground mt-0.5">{item.desc}</p>
                 </div>
-                <Link href={item.href}>
-                  <Button size="sm" variant="secondary" className="text-xs h-8 shrink-0">
+                <Link href={item.href} className="w-full sm:w-auto sm:shrink-0">
+                  <Button size="sm" variant="secondary" className="w-full text-xs sm:w-auto">
                     <Zap className="h-3 w-3 mr-1" /> Take Action
                   </Button>
                 </Link>
@@ -189,14 +189,14 @@ export default async function DailyBriefPage() {
           </h2>
           <div className="space-y-3">
             {brokenPromises.map(({ promise, invoice, client }) => (
-              <div key={promise.id} className="flex justify-between items-center p-4 rounded-lg border border-red-500/20 bg-red-500/5 text-sm">
+              <div key={promise.id} className="flex justify-between items-center gap-3 p-4 rounded-lg border border-red-500/20 bg-red-500/5 text-sm">
                 <div>
                   <p className="font-semibold text-foreground">{client?.name || 'Unknown Client'}</p>
                   <p className="text-xs text-muted-foreground">
                     {invoice.invoiceNumber} · Expected {new Date(promise.expectedPaymentDate).toLocaleDateString()}
                   </p>
                 </div>
-                <span className="font-bold text-red-600">{fmt(invoice.amount)}</span>
+                <span className="shrink-0 font-bold text-red-600">{fmt(invoice.amount)}</span>
               </div>
             ))}
           </div>

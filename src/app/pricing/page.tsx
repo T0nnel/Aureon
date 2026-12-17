@@ -23,17 +23,17 @@ export default async function PricingPage({
   const { currency: baseCurrency, major: baseMajor } = getProPrice()
 
   return (
-    <div className="min-h-screen bg-background flex flex-col text-foreground selection:bg-primary/20 selection:text-primary relative overflow-hidden">
+    <div className="min-h-dvh bg-background flex flex-col text-foreground selection:bg-primary/20 selection:text-primary relative overflow-hidden">
       <DynamicBackground />
       <BackButton />
       
       <main className="flex-1 relative z-10">
-        <div className="max-w-7xl mx-auto px-4 py-16 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl mb-4">
+        <div className="max-w-7xl mx-auto px-4 pb-16 pt-20 sm:px-6 sm:py-16 lg:px-8">
+          <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
+            <h1 className="text-3xl font-extrabold tracking-tight sm:text-5xl mb-4">
               Start with a 14-day free trial.
             </h1>
-            <p className="text-xl text-muted-foreground">
+            <p className="text-base sm:text-xl text-muted-foreground">
               Experience Aureon&apos;s Starter features. No credit card required.
             </p>
           </div>
@@ -53,9 +53,9 @@ export default async function PricingPage({
             </div>
           )}
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto items-stretch">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 max-w-6xl mx-auto items-stretch">
             {/* Starter Plan */}
-            <Card className="group flex flex-col relative border-border/50 bg-background/50 backdrop-blur-xl h-full lg:mt-6 hover:shadow-xl transition-all duration-500 hover:-translate-y-1 overflow-hidden">
+            <Card className="group flex flex-col relative border-border/50 bg-background/50 backdrop-blur-xl h-full lg:mt-6 hover:shadow-xl transition-all duration-500 md:hover:-translate-y-1 overflow-hidden">
               <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
               <CardHeader>
                 <CardTitle className="text-2xl font-bold">STARTER</CardTitle>
@@ -106,10 +106,10 @@ export default async function PricingPage({
             </Card>
 
             {/* Pro Plan */}
-            <Card className="group flex flex-col relative border-primary/50 bg-background/50 shadow-lg shadow-primary/10 h-full hover:shadow-2xl hover:shadow-primary/20 transition-all duration-500 hover:-translate-y-2 overflow-hidden">
+            <Card className="order-first md:order-none group flex flex-col relative border-primary/50 bg-background/50 shadow-lg shadow-primary/10 h-full hover:shadow-2xl hover:shadow-primary/20 transition-all duration-500 md:hover:-translate-y-2 overflow-hidden">
               <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
               <CardHeader>
-                <div className="flex justify-between items-start">
+                <div className="flex flex-wrap justify-between items-start gap-2">
                   <div>
                     <CardTitle className="text-2xl font-bold">PRO</CardTitle>
                     <CardDescription>Automate your cash flow.</CardDescription>
@@ -169,7 +169,7 @@ export default async function PricingPage({
             </Card>
 
             {/* Enterprise Plan */}
-            <Card className="group flex flex-col relative border-border/50 bg-background/50 backdrop-blur-xl h-full lg:mt-6 hover:shadow-xl transition-all duration-500 hover:-translate-y-1 overflow-hidden">
+            <Card className="group flex flex-col relative border-border/50 bg-background/50 backdrop-blur-xl h-full lg:mt-6 hover:shadow-xl transition-all duration-500 md:hover:-translate-y-1 overflow-hidden">
               <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
               <CardHeader>
                 <CardTitle className="text-2xl font-bold">ENTERPRISE</CardTitle>

@@ -1,13 +1,25 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  images: {
+    formats: ['image/avif', 'image/webp'],
+  },
   experimental: {
     serverActions: {
       bodySizeLimit: '4mb',
     },
+    optimizePackageImports: ['lucide-react', 'framer-motion'],
   },
   async headers() {
     return [
+      {
+        // Public image assets: cache for a day and revalidate in the background.
+        source: '/:all*(png|jpg|jpeg|gif|webp|svg|ico)',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' },
+        ],
+      },
       {
         source: '/(.*)',
         headers: [

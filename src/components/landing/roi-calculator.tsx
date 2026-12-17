@@ -19,7 +19,7 @@ export function AgencyOperationsCalculator() {
   const monthlySavingsWithAureon = (monthlyHoursLost * 0.8 * hourlyRate) - 99
 
   return (
-    <div className="rounded-2xl border border-border/80 bg-card/40 backdrop-blur-xl p-6 sm:p-8 shadow-xl">
+    <div className="rounded-2xl border border-border/80 bg-card/40 backdrop-blur-xl p-4 sm:p-8 shadow-xl">
       <div className="flex items-center gap-2 mb-6">
         <span className="p-2 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
           <Calculator className="h-5 w-5" />
@@ -69,10 +69,10 @@ export function AgencyOperationsCalculator() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-5 rounded-xl bg-muted/40 border border-border/60 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 sm:p-5 rounded-xl bg-muted/40 border border-border/60 mb-6">
         <div>
           <span className="text-xs text-muted-foreground block">Hours Lost to Manual Admin</span>
-          <div className="text-2xl font-bold text-foreground mt-0.5 flex items-center gap-1.5">
+          <div className="text-xl sm:text-2xl font-bold text-foreground mt-0.5 flex flex-wrap items-center gap-1.5">
             <Clock className="h-5 w-5 text-amber-500" />
             {Math.round(monthlyHoursLost)} hrs / month
           </div>
@@ -83,7 +83,7 @@ export function AgencyOperationsCalculator() {
 
         <div>
           <span className="text-xs text-muted-foreground block">Estimated Annual Financial Drain</span>
-          <div className="text-2xl font-bold text-red-600 dark:text-red-400 mt-0.5 flex items-center gap-1.5">
+          <div className="text-xl sm:text-2xl font-bold text-red-600 dark:text-red-400 mt-0.5 flex flex-wrap items-center gap-1.5">
             <DollarSign className="h-5 w-5" />
             ${Math.round(annualCostLost).toLocaleString()} / yr
           </div>

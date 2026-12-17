@@ -8,10 +8,10 @@ export const metadata = {
 
 export default function PrivacyPage() {
   return (
-    <div className="max-w-3xl mx-auto py-16 px-4 space-y-8">
+    <div className="max-w-3xl mx-auto py-10 sm:py-16 px-4 sm:px-6 space-y-6 sm:space-y-8">
       <div>
-        <h1 className="text-4xl font-bold tracking-tight mb-2">Privacy Policy</h1>
-        <p className="text-muted-foreground text-sm">Last updated: December 4, 2026</p>
+        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-2 break-words">Privacy Policy</h1>
+        <p className="text-muted-foreground text-sm">Last updated: December 17, 2026</p>
       </div>
 
       <Card className="border-border/60">
@@ -22,6 +22,7 @@ export default function PrivacyPage() {
           <p>We collect information about your clients and invoices (names, email addresses, amounts, due dates) that you add, import, or sync, so that we can provide the service for you.</p>
           <p>When you subscribe, our payment processor Paystack collects your payment details. We receive confirmation of payment, a customer reference, and subscription status. We do not see or store your full card number.</p>
           <p>We may collect usage data such as page views and feature interactions to improve the product experience.</p>
+          <p>On our public website (home, pricing, sign-in and legal pages) we run a simple, cookie-free visitor counter so we can see how many people visit and where they come from. For each page view we record the page visited, the website that referred you (host name only), your country, your device type (mobile, tablet or desktop), and an anonymous identifier. That identifier is a one-way hash of your IP address and browser details that changes every day, so it cannot be used to recognise you over time. We do not store your IP address or set tracking cookies for this purpose, we do not track you inside your workspace, and we delete these records after 180 days. We honour the Do Not Track and Global Privacy Control signals from your browser.</p>
         </CardContent>
       </Card>
 
@@ -74,14 +75,11 @@ export default function PrivacyPage() {
         </CardContent>
       </Card>
 
-      <div className="text-xs text-muted-foreground text-center pt-4">
+      <div className="flex flex-wrap justify-center gap-x-3 gap-y-2 text-xs text-muted-foreground pt-4">
         <Link href="/terms" className="hover:underline">Terms of Service</Link>
-        {' · '}
-        <Link href="/eula" className="hover:underline">EULA</Link>
-        {' · '}
-        <Link href="/security" className="hover:underline">Security</Link>
-        {' · '}
-        <Link href="/" className="hover:underline">Home</Link>
+                <Link href="/eula" className="hover:underline">EULA</Link>
+                <Link href="/security" className="hover:underline">Security</Link>
+                <Link href="/" className="hover:underline">Home</Link>
       </div>
     </div>
   )

@@ -28,7 +28,7 @@ export function InvoiceEmailGenerator() {
   }
 
   return (
-    <div className="rounded-2xl border border-primary/20 bg-card/60 backdrop-blur-xl p-6 sm:p-8 shadow-2xl shadow-primary/5">
+    <div className="rounded-2xl border border-primary/20 bg-card/60 backdrop-blur-xl p-4 sm:p-8 shadow-2xl shadow-primary/5">
       <div className="flex items-center gap-2 mb-6">
         <span className="p-2 rounded-lg bg-primary/10 text-primary">
           <Sparkles className="h-5 w-5" />
@@ -72,28 +72,28 @@ export function InvoiceEmailGenerator() {
       </div>
 
       <Tabs defaultValue="firm" className="w-full">
-        <TabsList className="grid grid-cols-3 mb-4 bg-muted/60">
-          <TabsTrigger value="friendly" className="text-xs">1. Friendly (1-7d)</TabsTrigger>
-          <TabsTrigger value="firm" className="text-xs">2. Firm (8-20d)</TabsTrigger>
-          <TabsTrigger value="urgent" className="text-xs">3. Urgent (21d+)</TabsTrigger>
+        <TabsList className="grid h-auto w-full grid-cols-3 mb-4 bg-muted/60">
+          <TabsTrigger value="friendly" className="whitespace-normal text-center text-xs"><span className="sm:hidden">1. Friendly</span><span className="hidden sm:inline">1. Friendly (1-7d)</span></TabsTrigger>
+          <TabsTrigger value="firm" className="whitespace-normal text-center text-xs"><span className="sm:hidden">2. Firm</span><span className="hidden sm:inline">2. Firm (8-20d)</span></TabsTrigger>
+          <TabsTrigger value="urgent" className="whitespace-normal text-center text-xs"><span className="sm:hidden">3. Urgent</span><span className="hidden sm:inline">3. Urgent (21d+)</span></TabsTrigger>
         </TabsList>
 
         <TabsContent value="friendly" className="space-y-3">
-          <div className="p-4 rounded-xl bg-background/90 border border-border/60 font-mono text-xs text-muted-foreground whitespace-pre-wrap leading-relaxed">
+          <div className="p-4 rounded-xl bg-background/90 border border-border/60 font-mono text-xs text-muted-foreground whitespace-pre-wrap break-words leading-relaxed">
             {friendlyEmail}
           </div>
-          <div className="flex justify-between items-center">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <Button
               variant="outline"
               size="sm"
               onClick={() => handleCopy(friendlyEmail, 'friendly')}
-              className="text-xs gap-1.5"
+              className="w-full text-xs gap-1.5 sm:w-auto"
             >
               {copied === 'friendly' ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
               {copied === 'friendly' ? 'Copied to Clipboard' : 'Copy Friendly Email'}
             </Button>
-            <Link href="/login">
-              <Button size="sm" className="text-xs gap-1.5">
+            <Link href="/login" className="sm:w-auto">
+              <Button size="sm" className="w-full text-xs gap-1.5 sm:w-auto">
                 <Send className="h-3.5 w-3.5" />
                 Automate with Nova
               </Button>
@@ -102,21 +102,21 @@ export function InvoiceEmailGenerator() {
         </TabsContent>
 
         <TabsContent value="firm" className="space-y-3">
-          <div className="p-4 rounded-xl bg-background/90 border border-border/60 font-mono text-xs text-muted-foreground whitespace-pre-wrap leading-relaxed">
+          <div className="p-4 rounded-xl bg-background/90 border border-border/60 font-mono text-xs text-muted-foreground whitespace-pre-wrap break-words leading-relaxed">
             {firmEmail}
           </div>
-          <div className="flex justify-between items-center">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <Button
               variant="outline"
               size="sm"
               onClick={() => handleCopy(firmEmail, 'firm')}
-              className="text-xs gap-1.5"
+              className="w-full text-xs gap-1.5 sm:w-auto"
             >
               {copied === 'firm' ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
               {copied === 'firm' ? 'Copied to Clipboard' : 'Copy Firm Email'}
             </Button>
-            <Link href="/login">
-              <Button size="sm" className="text-xs gap-1.5">
+            <Link href="/login" className="sm:w-auto">
+              <Button size="sm" className="w-full text-xs gap-1.5 sm:w-auto">
                 <Send className="h-3.5 w-3.5" />
                 Automate with Nova
               </Button>
@@ -125,21 +125,21 @@ export function InvoiceEmailGenerator() {
         </TabsContent>
 
         <TabsContent value="urgent" className="space-y-3">
-          <div className="p-4 rounded-xl bg-background/90 border border-border/60 font-mono text-xs text-muted-foreground whitespace-pre-wrap leading-relaxed">
+          <div className="p-4 rounded-xl bg-background/90 border border-border/60 font-mono text-xs text-muted-foreground whitespace-pre-wrap break-words leading-relaxed">
             {urgentEmail}
           </div>
-          <div className="flex justify-between items-center">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <Button
               variant="outline"
               size="sm"
               onClick={() => handleCopy(urgentEmail, 'urgent')}
-              className="text-xs gap-1.5"
+              className="w-full text-xs gap-1.5 sm:w-auto"
             >
               {copied === 'urgent' ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
               {copied === 'urgent' ? 'Copied to Clipboard' : 'Copy Urgent Email'}
             </Button>
-            <Link href="/login">
-              <Button size="sm" className="text-xs gap-1.5">
+            <Link href="/login" className="sm:w-auto">
+              <Button size="sm" className="w-full text-xs gap-1.5 sm:w-auto">
                 <Send className="h-3.5 w-3.5" />
                 Automate with Nova
               </Button>

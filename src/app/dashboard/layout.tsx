@@ -7,6 +7,7 @@ import { ThemeToggle } from '@/components/theme-toggle'
 import { LogOut } from 'lucide-react'
 import { DesktopNav, MobileNav } from '@/components/nav-links'
 import { TrialBanner } from '@/components/trial-banner'
+import { isAdminEmail } from '@/lib/admin'
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const authData = await getAuthenticatedUserAndOrg()
@@ -17,6 +18,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const orgName = authData.organization.name || 'Aureon Workspace'
   const userEmail = authData.user.email || ''
   const plan = authData.organization.plan || 'free'
+  const isAdmin = isAdminEmail(authData.user.email)
 
   return (
     <div className="flex min-h-dvh bg-background text-foreground">
@@ -28,7 +30,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         </div>
         <nav aria-label="Workspace" className="flex-1 overflow-y-auto px-3 py-5">
           <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Workspace</p>
-          <DesktopNav plan={plan} />
+          <DesktopNav plan={plan} isAdmin={isAdmin} />
         </nav>
         <div className="border-t border-border p-3">
           <div className="truncate px-3 pb-2 text-xs text-muted-foreground" title={userEmail}>{userEmail}</div>
@@ -54,19 +56,19 @@ export default async function DashboardLayout({ children }: { children: React.Re
           </div>
         </header>
 
-        <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center justify-between border-b border-border bg-background/95 px-4 backdrop-blur-sm md:hidden">
+        <header className="sticky top-0 z-40 flex h-[calc(3.5rem+env(safe-area-inset-top))] shrink-0 items-center justify-between border-b border-border bg-background/95 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-sm md:hidden">
           <Link href="/dashboard" aria-label="Aureon overview"><Image src="/aureon-logo.png" alt="Aureon" width={455} height={112} priority className="h-4 w-auto object-contain object-left" /></Link>
           <div className="flex items-center gap-2"><ThemeToggle /><form action="/auth/signout" method="post"><Button variant="ghost" size="icon" type="submit" aria-label="Sign out"><LogOut className="h-4 w-4" /></Button></form></div>
         </header>
 
-        <main className="min-h-0 flex-1 overflow-y-auto pb-20 md:pb-0">
+        <main className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0">
           <div className="mx-auto w-full max-w-[1360px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
             {children}
           </div>
         </main>
 
-        <div className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-card md:hidden">
-          <MobileNav plan={plan} />
+        <div className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] md:hidden">
+          <MobileNav plan={plan} isAdmin={isAdmin} />
         </div>
       </div>
     </div>

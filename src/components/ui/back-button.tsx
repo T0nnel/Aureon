@@ -11,7 +11,7 @@ export function BackButton({ href }: { href?: string }) {
     <Button
       variant="ghost"
       size="icon"
-      className="fixed top-6 left-6 z-50 h-10 w-10 bg-background/50 backdrop-blur-md border border-border/50 shadow-sm hover:bg-accent/80 hover:scale-105 transition-all duration-300 rounded-full"
+      className="fixed top-[max(0.75rem,env(safe-area-inset-top))] left-3 sm:top-6 sm:left-6 z-50 h-10 w-10 bg-background/50 backdrop-blur-md border border-border/50 shadow-sm hover:bg-accent/80 hover:scale-105 transition-all duration-300 rounded-full"
       onClick={() => {
         if (href) {
           router.push(href)

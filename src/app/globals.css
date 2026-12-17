@@ -126,6 +126,11 @@
 }
 
 @layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
   * {
     @apply border-border outline-ring/50;
   }
@@ -137,5 +142,27 @@
   }
   html {
     @apply bg-background font-sans;
+  }
+}
+
+/* ================================
+   MOBILE
+   Unlayered on purpose so it beats Tailwind utilities such as `text-sm`.
+   iOS Safari zooms the page when a focused field has a font-size below 16px.
+   ================================ */
+@media (max-width: 767px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+@media (hover: none) {
+  button,
+  a,
+  summary,
+  [role='button'] {
+    touch-action: manipulation;
   }
 }

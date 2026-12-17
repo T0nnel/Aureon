@@ -11,18 +11,18 @@ export const metadata: Metadata = {
 
 export default function AiInvoiceFollowUpPage() {
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col">
-      <header className="px-4 lg:px-8 h-16 flex items-center justify-between border-b border-border/40 bg-background/80 backdrop-blur-md sticky top-0 z-50">
-        <Link href="/" className="font-bold text-xl tracking-tight text-foreground flex items-center gap-2">
+    <div className="min-h-dvh bg-background text-foreground flex flex-col">
+      <header className="px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3 border-b border-border/40 bg-background/80 backdrop-blur-md sticky top-0 z-50">
+        <Link href="/" className="shrink-0 font-bold text-xl tracking-tight text-foreground flex items-center gap-2">
           <div className="h-7 w-7 rounded-lg bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold">A</div>
           Aureon
         </Link>
         <Link href="/login">
-          <Button size="sm">Deploy AI Assistant</Button>
+          <Button size="sm" className="px-3">Deploy AI Assistant</Button>
         </Link>
       </header>
 
-      <main className="flex-1 max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-20 space-y-16">
+      <main className="flex-1 max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-20 space-y-12 sm:space-y-16">
         <div className="text-center space-y-4 max-w-3xl mx-auto">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold border border-primary/20">
             <Sparkles className="h-3.5 w-3.5" />
@@ -34,9 +34,9 @@ export default function AiInvoiceFollowUpPage() {
           <p className="text-base sm:text-xl text-muted-foreground leading-relaxed">
             Stop manually emailing late-paying clients. Let Nova monitor payment deadlines, draft strategic reminders, and notify you when action is needed.
           </p>
-          <div className="pt-2 flex justify-center gap-4">
-            <Link href="/login">
-              <Button size="lg" className="gap-2">
+          <div className="pt-2 flex justify-center">
+            <Link href="/login" className="w-full sm:w-auto">
+              <Button size="lg" className="w-full gap-2 whitespace-normal sm:w-auto">
                 Hire Nova for $29/mo
                 <ArrowRight className="h-4 w-4" />
               </Button>
@@ -78,13 +78,13 @@ export default function AiInvoiceFollowUpPage() {
         </section>
 
         {/* CTA Box */}
-        <div className="p-8 rounded-2xl bg-gradient-to-r from-primary/10 via-primary/5 to-transparent border border-primary/20 text-center space-y-4">
+        <div className="p-5 sm:p-8 rounded-2xl bg-gradient-to-r from-primary/10 via-primary/5 to-transparent border border-primary/20 text-center space-y-4">
           <h2 className="text-2xl sm:text-3xl font-bold">Get Paid 14 Days Faster on Average</h2>
           <p className="text-muted-foreground text-sm max-w-xl mx-auto">
             Small agencies lose over $18,000 annually to invoice lag and uncollected balances. Deploy Aureon today.
           </p>
-          <Link href="/login">
-            <Button size="lg" className="gap-2">
+          <Link href="/login" className="block sm:inline-block">
+            <Button size="lg" className="w-full gap-2 sm:w-auto">
               Start Free Trial
               <ArrowRight className="h-4 w-4" />
             </Button>

@@ -52,7 +52,7 @@ export function AddInvoiceDialog({ clients }: { clients: ClientOption[] }) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
-          <Button className="gap-2 shadow-sm font-medium">
+          <Button className="w-full gap-2 shadow-sm font-medium sm:w-auto">
             <PlusCircle className="h-4 w-4" />
             Create Invoice
           </Button>
@@ -78,7 +78,7 @@ export function AddInvoiceDialog({ clients }: { clients: ClientOption[] }) {
                   id="clientId"
                   name="clientId"
                   required
-                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                  className="flex h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-base sm:h-10 sm:text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 >
                   <option value="">Select a client...</option>
                   {clients.map((c) => (
@@ -90,7 +90,7 @@ export function AddInvoiceDialog({ clients }: { clients: ClientOption[] }) {
               )}
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2">
               <div className="grid gap-2">
                 <Label htmlFor="invoiceNumber">Invoice Number *</Label>
                 <Input
@@ -114,7 +114,7 @@ export function AddInvoiceDialog({ clients }: { clients: ClientOption[] }) {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2">
               <div className="grid gap-2">
                 <Label htmlFor="dueDate">Due Date *</Label>
                 <Input
@@ -130,7 +130,7 @@ export function AddInvoiceDialog({ clients }: { clients: ClientOption[] }) {
                 <select
                   id="status"
                   name="status"
-                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                  className="flex h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-base sm:h-10 sm:text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 >
                   <option value="sent">Sent / Pending</option>
                   <option value="draft">Draft</option>
